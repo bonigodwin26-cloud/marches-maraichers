@@ -54,6 +54,20 @@ services:
         value: sync
       - key: FILESYSTEM_DISK
         value: local
+      # Photos go to Supabase Storage (bucket "media"):
+      # Render's own disk is wiped on every deploy and when the free instance sleeps.
+      - key: MEDIA_S3_BUCKET
+        value: media
+      - key: MEDIA_S3_REGION
+        value: eu-west-1
+      - key: MEDIA_S3_ENDPOINT
+        value: https://nuscgawpdddyruoivapn.storage.supabase.co/storage/v1/s3
+      - key: MEDIA_S3_PUBLIC_URL
+        value: https://nuscgawpdddyruoivapn.supabase.co/storage/v1/object/public/media
+      - key: MEDIA_S3_KEY
+        sync: false
+      - key: MEDIA_S3_SECRET
+        sync: false
       # E-mail is required: buyers must confirm their address before they can sign in.
       - key: MAIL_MAILER
         value: smtp

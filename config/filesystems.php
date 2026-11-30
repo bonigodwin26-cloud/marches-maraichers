@@ -38,7 +38,21 @@ return [
             'report' => false,
         ],
 
-        'public' => [
+        // Uploaded photos (avatars, products, markets). Local by default; on Render the
+        // container disk is wiped on every deploy, so MEDIA_S3_* points it at Supabase Storage.
+        'public' => env('MEDIA_S3_BUCKET') ? [
+            'driver' => 's3',
+            'key' => env('MEDIA_S3_KEY'),
+            'secret' => env('MEDIA_S3_SECRET'),
+            'region' => env('MEDIA_S3_REGION', 'eu-central-1'),
+            'bucket' => env('MEDIA_S3_BUCKET'),
+            'endpoint' => env('MEDIA_S3_ENDPOINT'),
+            'url' => env('MEDIA_S3_PUBLIC_URL'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'public',
+            'throw' => true,
+            'report' => false,
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/storage',

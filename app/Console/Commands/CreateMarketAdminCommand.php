@@ -8,15 +8,26 @@ use Illuminate\Support\Facades\Validator;
 
 class CreateMarketAdminCommand extends Command
 {
-    protected $signature = 'market:admin:create';
+    protected $signature = 'market:admin:create
+        {--name= : Nom (sinon demandé)}
+        {--email= : Adresse e-mail (sinon demandée)}
+        {--password= : Mot de passe (sinon demandé)}
+        {--if-missing : Ne rien faire si ce compte existe déjà (démarrage automatique)}';
 
     protected $description = 'Créer le compte de l’équipe qui administre les marchés';
 
     public function handle(): int
     {
-        $name = trim($this->ask('Nom de l’administrateur'));
-        $email = strtolower(trim($this->ask('Adresse e-mail')));
-        $password = $this->secret('Mot de passe (12 caractères minimum)');
+        $name = trim((string) ($this->option('name') ?: $this->ask('Nom de l’administrateur')));
+        $email = strtolower(trim((string) ($this->option('email') ?: $this->ask('Adresse e-mail'))));
+
+        if ($this->option('if-missing') && User::where('email', $email)->exists()) {
+            $this->info("Compte administrateur déjà présent : {$email}");
+
+            return self::SUCCESS;
+        }
+
+        $password = (string) ($this->option('password') ?: $this->secret('Mot de passe (12 caractères minimum)'));
 
         $validator = Validator::make(
             ['name' => $name, 'email' => $email, 'password' => $password],

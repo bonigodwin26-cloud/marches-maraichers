@@ -4,11 +4,12 @@ import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, St
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppHeader, AppIcon, EmptyBlock, ErrorBlock, Field, LoadingBlock, Notice, PageFrame, PageTitle, PrimaryButton, SectionTitle } from '@/components/common';
+import { OptionPicker, type PickerOption } from '@/components/option-picker';
 import { PriceCard } from '@/components/price-card';
 import { colors } from '@/constants/palette';
 import { api, ApiError, buildQuery } from '@/lib/api';
 import { useSession } from '@/lib/session';
-import type { Market, PageResult, PriceObservation, Product } from '@/lib/types';
+import { formatQuantity, type Market, type PageResult, type PriceObservation, type Product } from '@/lib/types';
 
 export default function PricesScreen() {
   const [items, setItems] = useState<PriceObservation[]>([]);
@@ -46,7 +47,7 @@ export default function PricesScreen() {
 
   const selectedProduct = products.find((product) => String(product.id) === productId);
   const selectedMarket = markets.find((market) => String(market.id) === marketId);
-  const productOptions: FilterOption[] = [
+  const productOptions: PickerOption[] = [
     { value: '', label: 'Tous les produits', description: 'Afficher les prix de tous les produits' },
     ...products.map((product) => ({
       value: String(product.id),
@@ -54,7 +55,7 @@ export default function PricesScreen() {
       description: [product.category, product.unit].filter(Boolean).join(' · ') || undefined,
     })),
   ];
-  const marketOptions: FilterOption[] = [
+  const marketOptions: PickerOption[] = [
     { value: '', label: 'Tous les marchés', description: 'Afficher les prix de tous les marchés' },
     ...markets.map((market) => ({
       value: String(market.id),
@@ -87,8 +88,8 @@ export default function PricesScreen() {
         <Notice>Les exemples du mode démonstration sont signalés. Un prix dépend du produit, de l’unité, du marché et de la date.</Notice>
       </PageFrame>
       <PriceDetails key={selected?.id ?? 'closed'} item={selected} onClose={() => setSelected(null)} />
-      <FilterPicker visible={openFilter === 'product'} title="Choisir un produit" selectedValue={productId} options={productOptions} onSelect={(value) => { setProductId(value); setOpenFilter(null); }} onClose={() => setOpenFilter(null)} />
-      <FilterPicker visible={openFilter === 'market'} title="Choisir un marché" selectedValue={marketId} options={marketOptions} onSelect={(value) => { setMarketId(value); setOpenFilter(null); }} onClose={() => setOpenFilter(null)} />
+      <OptionPicker visible={openFilter === 'product'} subtitle={`${products.length} produits`} title="Choisir un produit" selectedValue={productId} options={productOptions} onSelect={(value) => { setProductId(value); setOpenFilter(null); }} onClose={() => setOpenFilter(null)} />
+      <OptionPicker visible={openFilter === 'market'} subtitle={`${markets.length} marchés`} title="Choisir un marché" selectedValue={marketId} options={marketOptions} onSelect={(value) => { setMarketId(value); setOpenFilter(null); }} onClose={() => setOpenFilter(null)} />
     </>
   );
 }
@@ -97,49 +98,12 @@ function FilterChip({ label, active, onPress }: { label: string; active: boolean
   return <Pressable onPress={onPress} style={[styles.chip, active && styles.chipActive]}><Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text></Pressable>;
 }
 
-type FilterOption = { value: string; label: string; description?: string };
-
 function DropdownFilterButton({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`Filtrer par ${label}`} onPress={onPress} style={({ pressed }) => [styles.dropdownFilter, active && styles.dropdownFilterActive, pressed && styles.pressed]}>
       <Text numberOfLines={1} style={[styles.dropdownFilterText, active && styles.dropdownFilterTextActive]}>{label}</Text>
       <Text style={[styles.dropdownCaret, active && styles.dropdownFilterTextActive]}>⌄</Text>
     </Pressable>
-  );
-}
-
-function FilterPicker({ visible, title, selectedValue, options, onSelect, onClose }: { visible: boolean; title: string; selectedValue: string; options: FilterOption[]; onSelect: (value: string) => void; onClose: () => void }) {
-  return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.filterOverlay}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Fermer la liste" onPress={onClose} style={StyleSheet.absoluteFill} />
-        <View style={styles.filterMenu}>
-          <View style={styles.filterMenuHeader}>
-            <View style={styles.filterMenuHeading}>
-              <Text style={styles.filterMenuTitle}>{title}</Text>
-              <Text style={styles.filterMenuSubtitle}>{options.length - 1} choix disponibles</Text>
-            </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Fermer" onPress={onClose} style={styles.filterMenuClose}>
-              <AppIcon name="close" size={18} color={colors.forest} />
-            </Pressable>
-          </View>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            {options.map((option) => {
-              const active = selectedValue === option.value;
-              return (
-                <Pressable key={option.value || 'all'} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => onSelect(option.value)} style={({ pressed }) => [styles.filterOption, active && styles.filterOptionActive, pressed && styles.pressed]}>
-                  <View style={styles.filterOptionCopy}>
-                    <Text numberOfLines={1} style={[styles.filterOptionLabel, active && styles.filterOptionLabelActive]}>{option.label}</Text>
-                    {option.description ? <Text numberOfLines={1} style={styles.filterOptionDescription}>{option.description}</Text> : null}
-                  </View>
-                  {active ? <AppIcon name="check" size={18} color={colors.forest} /> : null}
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
   );
 }
 
@@ -188,6 +152,7 @@ function PriceDetails({ item, onClose }: { item: PriceObservation | null; onClos
               <DetailRow icon="markets" label="Marché" value={item.market?.name || 'Non précisé'} />
               <DetailRow icon="location" label="Commune" value={item.market?.commune || item.market?.department || 'Non précisée'} />
               <DetailRow icon="calendar" label="Date du relevé" value={item.observed_at ? new Date(item.observed_at).toLocaleDateString('fr-FR') : 'Non précisée'} />
+              <DetailRow icon="leaf" label="Offre déclarée" value={formatQuantity(item.available_quantity, item.unit_snapshot) ?? 'Non précisée'} />
               {item.quality ? <DetailRow icon="check" label="Qualité" value={item.quality} /> : null}
             </View>
             <SectionTitle>Demander une mise en relation</SectionTitle>
@@ -210,41 +175,28 @@ function PriceDetails({ item, onClose }: { item: PriceObservation | null; onClos
   );
 }
 
-function DetailRow({ icon, label, value }: { icon: 'markets' | 'location' | 'calendar' | 'check'; label: string; value: string }) {
+function DetailRow({ icon, label, value }: { icon: 'markets' | 'location' | 'calendar' | 'check' | 'leaf'; label: string; value: string }) {
   return <View style={styles.detailRow}><AppIcon name={icon} size={16} color={colors.forest} /><View style={styles.detailRowText}><Text style={styles.detailLabel}>{label}</Text><Text style={styles.detailValue}>{value}</Text></View></View>;
 }
 
 const styles = StyleSheet.create({
-  eyebrow: { color: colors.leaf, fontSize: 10, fontWeight: '900', letterSpacing: 1.1, marginBottom: 7 },
+  eyebrow: { color: colors.leaf, fontSize: 12, fontWeight: '900', letterSpacing: 1.1, marginBottom: 7 },
   searchPanel: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 16, padding: 10, flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchRow: { flex: 1, minWidth: 0, minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 5 },
-  searchInput: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 13, paddingVertical: 8 },
+  searchInput: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 15, paddingVertical: 8 },
   searchButton: { minHeight: 42, paddingHorizontal: 13, borderRadius: 12, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center' },
-  searchButtonText: { color: colors.white, fontSize: 11, fontWeight: '800' },
+  searchButtonText: { color: colors.white, fontSize: 13, fontWeight: '800' },
   filters: { gap: 6 },
   dropdownFilter: { minHeight: 38, maxWidth: 170, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.line, borderRadius: 20, backgroundColor: colors.white },
   dropdownFilterActive: { backgroundColor: colors.pale, borderColor: colors.leaf },
-  dropdownFilterText: { flexShrink: 1, color: colors.ink, fontSize: 11, fontWeight: '700' },
+  dropdownFilterText: { flexShrink: 1, color: colors.ink, fontSize: 13, fontWeight: '700' },
   dropdownFilterTextActive: { color: colors.forest, fontWeight: '900' },
-  dropdownCaret: { color: colors.muted, fontSize: 14, fontWeight: '900', lineHeight: 17 },
-  filterOverlay: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22, backgroundColor: 'rgba(5, 31, 22, 0.38)' },
-  filterMenu: { width: '100%', maxWidth: 420, maxHeight: '78%', overflow: 'hidden', borderRadius: 20, backgroundColor: colors.white },
-  filterMenuHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 17, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.line },
-  filterMenuHeading: { flex: 1, gap: 3 },
-  filterMenuTitle: { color: colors.ink, fontSize: 16, fontWeight: '900' },
-  filterMenuSubtitle: { color: colors.muted, fontSize: 11 },
-  filterMenuClose: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: 17, backgroundColor: colors.pale },
-  filterOption: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 17, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line },
-  filterOptionActive: { backgroundColor: colors.pale },
-  filterOptionCopy: { flex: 1, gap: 3 },
-  filterOptionLabel: { color: colors.ink, fontSize: 13, fontWeight: '700' },
-  filterOptionLabelActive: { color: colors.forest, fontWeight: '900' },
-  filterOptionDescription: { color: colors.muted, fontSize: 10 },
-  filterLabel: { color: colors.muted, fontSize: 9, fontWeight: '900', letterSpacing: 1, marginBottom: 6 },
+  dropdownCaret: { color: colors.muted, fontSize: 15, fontWeight: '900', lineHeight: 21 },
+  filterLabel: { color: colors.muted, fontSize: 12, fontWeight: '900', letterSpacing: 1, marginBottom: 6 },
   chipRow: { gap: 6, paddingRight: 8 },
   chip: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, borderRadius: 20, paddingHorizontal: 11, paddingVertical: 8 },
   chipActive: { borderColor: colors.forest, backgroundColor: colors.forest },
-  chipText: { color: colors.ink, fontSize: 11, fontWeight: '700' },
+  chipText: { color: colors.ink, fontSize: 13, fontWeight: '700' },
   chipTextActive: { color: colors.white },
   pressed: { opacity: 0.8 },
   modalRoot: { flex: 1, backgroundColor: colors.background },
@@ -256,15 +208,15 @@ const styles = StyleSheet.create({
   detailCard: { backgroundColor: colors.white, borderRadius: 18, borderWidth: 1, borderColor: colors.line, padding: 18 },
   detailProduct: { color: colors.ink, fontSize: 26, fontWeight: '900' },
   detailPrice: { color: colors.forest, fontSize: 29, fontWeight: '900', marginTop: 10 },
-  detailMeta: { color: colors.muted, fontSize: 12, marginTop: 2 },
+  detailMeta: { color: colors.muted, fontSize: 14, marginTop: 2 },
   detailDivider: { height: 1, backgroundColor: colors.line, marginVertical: 15 },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9 },
   detailRowText: { flex: 1, gap: 2 },
-  detailLabel: { color: colors.muted, fontSize: 10 },
-  detailValue: { color: colors.ink, fontSize: 13, fontWeight: '700' },
+  detailLabel: { color: colors.muted, fontSize: 12 },
+  detailValue: { color: colors.ink, fontSize: 15, fontWeight: '700' },
   contactForm: { gap: 13, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 16, padding: 14 },
-  formIntro: { color: colors.muted, fontSize: 12, lineHeight: 18 },
+  formIntro: { color: colors.muted, fontSize: 14, lineHeight: 20 },
   consentRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  consentText: { flex: 1, color: colors.ink, fontSize: 11, lineHeight: 16 },
-  formError: { color: colors.red, fontSize: 12, lineHeight: 17 },
+  consentText: { flex: 1, color: colors.ink, fontSize: 13, lineHeight: 18 },
+  formError: { color: colors.red, fontSize: 14, lineHeight: 20 },
 });

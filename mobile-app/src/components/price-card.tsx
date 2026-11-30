@@ -3,7 +3,7 @@ import { Image, ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'r
 
 import { colors } from '@/constants/palette';
 import { AppIcon } from '@/components/common';
-import { formatDate, formatPrice, PriceObservation } from '@/lib/types';
+import { formatDate, formatPrice, formatQuantity, PriceObservation } from '@/lib/types';
 
 const productImages: Record<string, ImageSourcePropType> = {
   tomate: require('@/assets/images/tomate.jpg'),
@@ -25,12 +25,14 @@ export function ProductImage({ name, size = 58 }: { name?: string | null; size?:
 }
 
 export function PriceCard({ item, onPress }: { item: PriceObservation; onPress?: () => void }) {
+  const quantity = formatQuantity(item.available_quantity, item.unit_snapshot);
   const content = (
     <View style={styles.card}>
       <ProductImage name={item.product?.name} />
       <View style={styles.details}>
         <Text style={styles.productName} numberOfLines={1}>{item.product?.name || 'Produit maraîcher'}</Text>
         <View style={styles.marketLine}><AppIcon name="location" size={13} color={colors.muted} /><Text style={styles.marketName} numberOfLines={1}>{item.market?.name || 'Marché'}</Text></View>
+        {quantity ? <Text style={styles.offer} numberOfLines={1}>Offre : {quantity}</Text> : null}
         <Text style={styles.date}>{formatDate(item.observed_at)}</Text>
       </View>
       <View style={styles.priceColumn}>
@@ -50,12 +52,13 @@ const styles = StyleSheet.create({
   imageFrame: { borderRadius: 13, overflow: 'hidden', backgroundColor: colors.pale, alignItems: 'center', justifyContent: 'center' },
   image: { width: '100%', height: '100%' },
   details: { flex: 1, gap: 4, minWidth: 0 },
-  productName: { color: colors.ink, fontWeight: '800', fontSize: 14 },
+  productName: { color: colors.ink, fontWeight: '800', fontSize: 15 },
   marketLine: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  marketName: { color: colors.muted, fontSize: 11, flexShrink: 1 },
-  date: { color: colors.muted, fontSize: 10 },
+  marketName: { color: colors.muted, fontSize: 13, flexShrink: 1 },
+  offer: { color: colors.forest, fontSize: 13, fontWeight: '700' },
+  date: { color: colors.muted, fontSize: 12 },
   priceColumn: { alignItems: 'flex-end', gap: 3, maxWidth: 118 },
-  price: { color: colors.forest, fontSize: 13, fontWeight: '900', textAlign: 'right' },
-  unit: { color: colors.muted, fontSize: 10 },
+  price: { color: colors.forest, fontSize: 15, fontWeight: '900', textAlign: 'right' },
+  unit: { color: colors.muted, fontSize: 12 },
   pressed: { opacity: 0.78 },
 });

@@ -19,6 +19,7 @@ export interface PriceObservation {
   price_xof: number;
   unit_snapshot: string;
   quality?: string | null;
+  available_quantity?: number | null;
   observed_at?: string | null;
   product: Product | null;
   market: Market | null;
@@ -53,10 +54,65 @@ export interface SessionUser {
   id: number;
   name: string;
   email: string;
+  is_admin?: boolean;
+}
+
+export interface AdminPendingRequest {
+  id: number;
+  created_at?: string | null;
+  buyer?: string | null;
+  organization?: string | null;
+  phone: string;
+  product?: string | null;
+  market?: string | null;
+  market_id?: number | null;
+  requested_volume?: string | null;
+  message?: string | null;
+}
+
+export interface AdminPendingPrice {
+  id: number;
+  product?: string | null;
+  market?: string | null;
+  producer?: string | null;
+  price_xof: number;
+  unit_snapshot: string;
+  available_quantity?: number | null;
+  quality?: string | null;
+  observed_at?: string | null;
+  collector?: string | null;
+}
+
+export interface AdminDashboard {
+  pending_request_count: number;
+  pending_price_count: number;
+  transaction_count: number;
+  pending_requests: AdminPendingRequest[];
+  pending_prices: AdminPendingPrice[];
+}
+
+export interface AdminProducer {
+  id: number;
+  name: string;
+  phone: string;
+  market_id?: number | null;
+  market?: string | null;
+  commune?: string | null;
+}
+
+export interface AdminOptions {
+  products: Product[];
+  markets: Market[];
+  producers: AdminProducer[];
 }
 
 export function formatPrice(value: number): string {
   return new Intl.NumberFormat('fr-FR').format(value) + ' F CFA';
+}
+
+export function formatQuantity(value: number | null | undefined, unit: string): string | null {
+  if (value === null || value === undefined || !(value > 0)) return null;
+  return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 }).format(value) + ' ' + unit;
 }
 
 export function formatDate(value?: string | null): string {

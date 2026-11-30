@@ -1,0 +1,80 @@
+# Render Blueprint: Laravel site + mobile API + Postgres.
+# Dashboard → New → Blueprint → pick this repository. Values marked sync: false are asked at creation.
+databases:
+  - name: marches-maraichers-db
+    plan: free # Render deletes free databases after 30 days: upgrade before going live.
+    region: frankfurt
+    databaseName: marches_maraichers
+    user: marches
+
+services:
+  - type: web
+    name: marches-maraichers
+    runtime: docker
+    plan: free # Sleeps after 15 min idle; the first request then takes ~1 min.
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: Marchés maraîchers Bénin
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_LOCALE
+        value: fr
+      - key: APP_FALLBACK_LOCALE
+        value: fr
+      - key: APP_TIMEZONE
+        value: Africa/Porto-Novo
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: marches-maraichers-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: FILESYSTEM_DISK
+        value: local
+      # E-mail is required: buyers must confirm their address before they can sign in.
+      - key: MAIL_MAILER
+        value: smtp
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: Marchés maraîchers Bénin
+      # SMS/WhatsApp stay in the log until Twilio is configured (twilio_sms or twilio_whatsapp).
+      - key: MARKET_MESSAGE_CHANNEL
+        value: log
+      # First admin account, created on the first boot if it does not exist yet.
+      - key: MARKET_ADMIN_NAME
+        value: Équipe marchés
+      - key: MARKET_ADMIN_EMAIL
+        sync: false
+      - key: MARKET_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_DEMO_DATA
+        value: "true"

@@ -39,7 +39,7 @@ export function AppUpdateCard({ release, state, downloadError, checkForUpdates, 
         </>
       ) : compact ? null : (
         <>
-          {state === 'unavailable' ? <Text style={styles.note}>Vérifiez que votre téléphone est connecté au même Wi-Fi que l’ordinateur qui héberge l’application.</Text> : null}
+          {state === 'unavailable' ? <Text style={styles.note}>Vérifiez votre connexion Internet. Le serveur peut mettre jusqu’à une minute à se réveiller.</Text> : null}
           <Pressable accessibilityRole="button" disabled={state === 'checking'} onPress={() => void checkForUpdates()} style={({ pressed }) => [styles.checkButton, state === 'checking' && styles.disabled, pressed && styles.pressed]}>
             <Text style={styles.checkButtonText}>{state === 'checking' ? 'Vérification…' : 'Vérifier maintenant'}</Text>
           </Pressable>
@@ -57,13 +57,13 @@ const styles = StyleSheet.create({
   heading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   icon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.white },
   headingCopy: { flex: 1, gap: 3 },
-  title: { color: colors.ink, fontSize: 14, fontWeight: '900' },
-  subtitle: { color: colors.muted, fontSize: 11, lineHeight: 16 },
-  notes: { color: colors.ink, fontSize: 12, lineHeight: 18 },
-  note: { color: colors.muted, fontSize: 10, lineHeight: 15, textAlign: 'center' },
+  title: { color: colors.ink, fontSize: 15, fontWeight: '900' },
+  subtitle: { color: colors.muted, fontSize: 13, lineHeight: 18 },
+  notes: { color: colors.ink, fontSize: 14, lineHeight: 20 },
+  note: { color: colors.muted, fontSize: 12, lineHeight: 17, textAlign: 'center' },
   checkButton: { alignSelf: 'flex-start', paddingVertical: 3 },
-  checkButtonText: { color: colors.forest, fontSize: 12, fontWeight: '900' },
+  checkButtonText: { color: colors.forest, fontSize: 14, fontWeight: '900' },
   disabled: { opacity: 0.55 },
   pressed: { opacity: 0.75 },
-  error: { color: colors.red, fontSize: 11, lineHeight: 16 },
+  error: { color: colors.red, fontSize: 13, lineHeight: 18 },
 });

@@ -84,19 +84,19 @@ export default function AccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  eyebrow: { color: colors.leaf, fontSize: 10, fontWeight: '900', letterSpacing: 1.1, marginBottom: 7 },
+  eyebrow: { color: colors.leaf, fontSize: 12, fontWeight: '900', letterSpacing: 1.1, marginBottom: 7 },
   profileCard: { alignItems: 'center', gap: 12, padding: 18, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 18 },
   profileIcon: { width: 62, height: 62, alignItems: 'center', justifyContent: 'center', borderRadius: 31, backgroundColor: colors.pale },
   profileName: { color: colors.ink, fontSize: 20, fontWeight: '900' },
-  profileEmail: { color: colors.muted, fontSize: 13, marginTop: -7 },
+  profileEmail: { color: colors.muted, fontSize: 15, marginTop: -7 },
   formCard: { gap: 14, padding: 16, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 18 },
   formBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 18, backgroundColor: colors.pale },
-  formBadgeText: { color: colors.forest, fontSize: 9, fontWeight: '900', letterSpacing: 0.7 },
+  formBadgeText: { color: colors.forest, fontSize: 12, fontWeight: '900', letterSpacing: 0.7 },
   switchMode: { paddingVertical: 3, alignItems: 'center' },
-  switchText: { color: colors.muted, fontSize: 12, textAlign: 'center' },
+  switchText: { color: colors.muted, fontSize: 14, textAlign: 'center' },
   switchLink: { color: colors.forest, fontWeight: '900' },
-  verificationNote: { color: colors.muted, fontSize: 11, lineHeight: 17, textAlign: 'center' },
+  verificationNote: { color: colors.muted, fontSize: 13, lineHeight: 18, textAlign: 'center' },
   loadingCard: { padding: 20, backgroundColor: colors.white, borderRadius: 16 },
   privacyRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, paddingHorizontal: 2 },
-  privacyText: { flex: 1, color: colors.muted, fontSize: 11, lineHeight: 17 },
+  privacyText: { flex: 1, color: colors.muted, fontSize: 13, lineHeight: 18 },
 });

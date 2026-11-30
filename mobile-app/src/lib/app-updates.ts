@@ -77,7 +77,7 @@ export function useAppUpdate() {
     try {
       await Linking.openURL(`${getApiBaseUrl()}/app-update/download`);
     } catch {
-      setDownloadError('Le téléchargement ne s’est pas ouvert. Vérifiez que le serveur est accessible sur le même réseau Wi-Fi.');
+      setDownloadError('Le téléchargement ne s’est pas ouvert. Vérifiez votre connexion Internet puis réessayez.');
     }
   }, []);
 

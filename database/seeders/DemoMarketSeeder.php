@@ -14,6 +14,11 @@ class DemoMarketSeeder extends Seeder
 {
     public function run(): void
     {
+        // Safe to run on every deploy: demo prices are inserted only once.
+        if (PriceObservation::query()->where('notes', 'like', '[DEMO]%')->exists()) {
+            return;
+        }
+
         $collector = User::query()->first();
 
         if (! $collector) {

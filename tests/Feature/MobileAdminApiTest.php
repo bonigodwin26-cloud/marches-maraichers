@@ -1,0 +1,121 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ContactRequest;
+use App\Models\Market;
+use App\Models\PriceObservation;
+use App\Models\Producer;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class MobileAdminApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Market $market;
+
+    private Product $product;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->market = Market::create(['name' => 'Dantokpa', 'commune' => 'Cotonou']);
+        $this->product = Product::create(['name' => 'Tomate', 'unit' => 'kg', 'slug' => 'tomate']);
+    }
+
+    private function actingAsAdmin(): User
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        Sanctum::actingAs($admin, ['mobile']);
+
+        return $admin;
+    }
+
+    private function pendingPrice(User $collector): PriceObservation
+    {
+        return PriceObservation::create([
+            'product_id' => $this->product->id, 'market_id' => $this->market->id,
+            'collected_by' => $collector->id, 'price_xof' => 450, 'unit_snapshot' => 'kg',
+            'observed_at' => now(), 'status' => 'pending',
+        ]);
+    }
+
+    public function test_buyers_cannot_use_the_admin_api(): void
+    {
+        Sanctum::actingAs(User::factory()->create(), ['mobile']);
+
+        $this->getJson('/api/mobile/v1/admin/dashboard')->assertForbidden();
+        $this->postJson('/api/mobile/v1/admin/prices', [])->assertForbidden();
+    }
+
+    public function test_login_payload_flags_admins(): void
+    {
+        $this->actingAsAdmin();
+
+        $this->getJson('/api/mobile/v1/me')->assertOk()->assertJsonPath('data.user.is_admin', true);
+    }
+
+    public function test_admin_can_enter_a_price_sheet_which_stays_pending(): void
+    {
+        $this->actingAsAdmin();
+
+        $this->postJson('/api/mobile/v1/admin/prices', [
+            'product_id' => $this->product->id,
+            'market_id' => $this->market->id,
+            'price_xof' => 450,
+            'available_quantity' => 120,
+            'observed_at' => now()->subMinute()->toIso8601String(),
+        ])->assertCreated()->assertJsonPath('data.status', 'pending');
+
+        $this->assertDatabaseHas('price_observations', ['price_xof' => 450, 'unit_snapshot' => 'kg', 'status' => 'pending']);
+        $this->getJson('/api/mobile/v1/admin/dashboard')
+            ->assertOk()
+            ->assertJsonPath('data.pending_price_count', 1)
+            ->assertJsonPath('data.pending_prices.0.available_quantity', 120);
+    }
+
+    public function test_price_sheet_requires_product_market_and_price(): void
+    {
+        $this->actingAsAdmin();
+
+        $this->postJson('/api/mobile/v1/admin/prices', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['product_id', 'market_id', 'price_xof', 'observed_at']);
+    }
+
+    public function test_admin_can_publish_a_pending_price_once(): void
+    {
+        $admin = $this->actingAsAdmin();
+        $price = $this->pendingPrice($admin);
+
+        $this->patchJson('/api/mobile/v1/admin/prices/'.$price->id, ['decision' => 'published'])->assertOk();
+        $this->assertSame('published', $price->fresh()->status);
+
+        $this->patchJson('/api/mobile/v1/admin/prices/'.$price->id, ['decision' => 'rejected'])->assertStatus(409);
+    }
+
+    public function test_approving_a_request_requires_a_producer_and_shares_contact(): void
+    {
+        $admin = $this->actingAsAdmin();
+        $buyer = User::factory()->create();
+        $producer = Producer::create(['name' => 'Coop Adjovi', 'phone' => '+22901000000', 'market_id' => $this->market->id]);
+        $request = ContactRequest::create([
+            'buyer_id' => $buyer->id, 'product_id' => $this->product->id, 'market_id' => $this->market->id,
+            'price_observation_id' => $this->pendingPrice($admin)->id, 'phone' => '+22902000000', 'status' => 'pending',
+        ]);
+
+        $this->patchJson('/api/mobile/v1/admin/requests/'.$request->id, ['decision' => 'approved'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['producer_id']);
+
+        $this->patchJson('/api/mobile/v1/admin/requests/'.$request->id, ['decision' => 'approved', 'producer_id' => $producer->id])
+            ->assertOk();
+
+        $this->assertDatabaseHas('contact_requests', ['id' => $request->id, 'status' => 'approved', 'producer_id' => $producer->id, 'reviewed_by' => $admin->id]);
+    }
+}

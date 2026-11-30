@@ -161,7 +161,7 @@ class MobileApiController extends Controller
         return response()->json([
             'data' => [
                 'token' => $token,
-                'user' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email],
+                'user' => $this->userData($user),
             ],
         ]);
     }
@@ -172,10 +172,16 @@ class MobileApiController extends Controller
 
         return response()->json([
             'data' => [
-                'user' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email],
+                'user' => $this->userData($user),
             ],
         ]);
     }
+
+    private function userData(User $user): array
+    {
+        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'is_admin' => (bool) $user->is_admin];
+    }
+
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()?->delete();
@@ -252,6 +258,7 @@ class MobileApiController extends Controller
             'price_xof' => (int) $item->price_xof,
             'unit_snapshot' => $item->unit_snapshot,
             'quality' => $item->quality,
+            'available_quantity' => $item->available_quantity === null ? null : (float) $item->available_quantity,
             'observed_at' => $item->observed_at?->toIso8601String(),
             'product' => $item->product?->only(['id', 'name', 'category', 'unit']),
             'market' => $item->market?->only(['id', 'name', 'commune', 'department']),

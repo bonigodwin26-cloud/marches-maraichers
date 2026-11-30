@@ -61,8 +61,8 @@
 }
 
 body.market-app[data-theme="dark"] .console-price-card {
-    background: #172a20;
-    border-color: #2b4438;
+    background: #18231d;
+    border-color: #2b3a31;
 }
 
 @media (max-width: 760px) {

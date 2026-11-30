@@ -1,0 +1,88 @@
+/*
+ * Phase 2 of the "bulletin des prix" redesign: the admin, buyer and collector spaces and the settings
+ * keep their layout and take the public pages' palette and type. Loaded last, after the console sheets.
+ */
+
+:root {
+    --forest: #2e6a40;
+    --forest-dark: #1f4d2d;
+    --lime: #f0b92a;
+    --ink: #1d2b22;
+    --muted: #4a5a50;
+    --line: #d9dfd3;
+    --bg: #f4f6f0;
+    --white: #fff;
+    --red: #b8371f;
+    --green: #2e6a40;
+    --bl-display: "Bricolage Grotesque", "Public Sans", system-ui, sans-serif;
+    --bl-text: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body.market-app,
+body.market-app button,
+body.market-app input,
+body.market-app select,
+body.market-app textarea {
+    font-family: var(--bl-text);
+}
+body.market-app { font-variant-numeric: tabular-nums; }
+
+/* Display face for titles and the figures people come for. */
+body.market-app :is(h1, h2, h3),
+.admin-side-brand > span,
+.admin-kpi-card strong,
+.admin-focus-value,
+.admin-bar-track b,
+.settings-console h1,
+.settings-console h2 {
+    font-family: var(--bl-display);
+    letter-spacing: -0.015em;
+}
+.admin-kpi-card strong, .admin-focus-value { letter-spacing: -0.03em; }
+.admin-side-brand > span small { font-family: var(--bl-text); letter-spacing: 0; }
+
+/* Labels that only repeat the heading below them carry no information: drop them. */
+.admin-kicker,
+.admin-side-caption,
+.privacy-kicker {
+    display: none !important;
+}
+
+/* Welcome banner: solid Feuille instead of an illustration photo, compact. */
+.admin-welcome {
+    background: var(--forest-dark) !important;
+}
+.admin-welcome::after { display: none; }
+.admin-date-chip { background: rgba(255, 255, 255, 0.08); }
+
+/* Buttons and links follow the public pages. */
+body.market-app .button-primary,
+body.market-app .admin-content .button-primary {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #fff;
+}
+body.market-app .button-primary:hover { background: var(--forest-dark); border-color: var(--forest-dark); }
+body.market-app :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+
+/* Active navigation: a Maïs marker, like the public header. */
+.admin-side-link.is-active { box-shadow: inset 4px 0 0 var(--lime); }
+
+/* Dark theme: the bulletin's dark tones. */
+body.market-app[data-theme="dark"] {
+    --forest: #7cc293;
+    --forest-dark: #a6dbb6;
+    --ink: #e6eee8;
+    --muted: #a7b6ac;
+    --line: #2b3a31;
+    --bg: #111a15;
+    --red: #f08a6e;
+    --green: #7cc293;
+}
+body.market-app[data-theme="dark"] .admin-welcome { background: #0c2416 !important; }
+body.market-app[data-theme="dark"] .button-primary { color: #0f1a13; }
+
+/* Section changes animate in answer to a click; nothing moves for people who ask for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+    body.market-app *, body.market-app *::before, body.market-app *::after { animation: none !important; transition: none !important; }
+}

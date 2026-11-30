@@ -5,6 +5,9 @@
     <link rel="stylesheet" href="{{ asset('css/marketplace.css') }}?v={{ filemtime(public_path('css/marketplace.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-console.css') }}?v={{ filemtime(public_path('css/admin-console.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/settings-console.css') }}?v={{ filemtime(public_path('css/settings-console.css')) }}">
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=bricolage-grotesque:600,700,800|public-sans:400,500,600,700&display=swap">
+    <link rel="stylesheet" href="{{ asset('css/console-bulletin.css') }}?v={{ filemtime(public_path('css/console-bulletin.css')) }}">
 </head>
 <body class="market-app settings-console" data-page="admin">
     <div class="admin-console settings-admin-console">

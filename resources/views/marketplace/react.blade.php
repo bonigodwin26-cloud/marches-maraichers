@@ -17,6 +17,9 @@
     <link rel="stylesheet" href="{{ asset('css/admin-console.css') }}?v={{ filemtime(public_path('css/admin-console.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/user-console.css') }}?v={{ filemtime(public_path('css/user-console.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/mobile-polish.css') }}?v={{ filemtime(public_path('css/mobile-polish.css')) }}">
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=bricolage-grotesque:600,700,800|public-sans:400,500,600,700&display=swap">
+    <link rel="stylesheet" href="{{ asset('css/console-bulletin.css') }}?v={{ filemtime(public_path('css/console-bulletin.css')) }}">
     @endif
 </head>
 <body class="{{ $bulletinPage ? 'bl-body' : 'market-app' }}" data-page="{{ $page }}">

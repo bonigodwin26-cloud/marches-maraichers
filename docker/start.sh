@@ -22,6 +22,10 @@ export APP_URL="${APP_URL:-${RENDER_EXTERNAL_URL:-http://localhost}}"
 
 php artisan migrate --force
 
+# Uploaded photos (avatars, products, markets) live in storage/app/public and are served from /storage.
+mkdir -p storage/app/public
+php artisan storage:link --force
+
 # Optional first admin account, created once from environment variables.
 if [ -n "${MARKET_ADMIN_EMAIL:-}" ] && [ -n "${MARKET_ADMIN_PASSWORD:-}" ]; then
     # A bad value must not take the whole site down: report it and keep serving.

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './passkeys.js';
+import { AuthPage, PUBLIC_PAGES, PublicApp } from './bulletin.jsx';
 
 const config = window.marketplaceConfig;
 const route = config.routes;
@@ -550,60 +551,15 @@ function DashboardConsole({ data, variant }) {
     </div>;
 }
 
-function AuthPage({ page, data }) {
-    const [useRecovery, setUseRecovery] = useState(false);
-    const authTheme = localStorage.getItem('market-theme') === 'dark' ? 'dark' : 'light';
-    useEffect(() => { document.body.dataset.theme = authTheme; }, [authTheme]);
-    const [passkeysSupported, setPasskeysSupported] = useState(Boolean(window.Passkeys?.isSupported()));
-    const [passkeyLoading, setPasskeyLoading] = useState(false);
-    const [passkeyError, setPasskeyError] = useState('');
-    const [privacyOpen, setPrivacyOpen] = useState(false);
-    const [privacyAccepted, setPrivacyAccepted] = useState(false);
-    useEffect(() => {
-        if (page === 'auth-register') setPrivacyOpen(true);
-    }, [page]);
-    useEffect(() => {
-        const ready = () => setPasskeysSupported(Boolean(window.Passkeys?.isSupported()));
-        window.addEventListener('passkeys:ready', ready, { once: true });
-        return () => window.removeEventListener('passkeys:ready', ready);
-    }, []);
-    const signInWithPasskey = async () => {
-        setPasskeyLoading(true);
-        setPasskeyError('');
-        try {
-            const response = await window.Passkeys.verify({ routes: { options: '/passkeys/login/options', submit: '/passkeys/login' } });
-            window.location.assign(response.redirect || '/dashboard');
-        } catch (error) {
-            if (error.constructor?.name !== 'UserCancelledError') setPasskeyError(error.message || 'La connexion par clé d’accès a échoué.');
-        } finally {
-            setPasskeyLoading(false);
-        }
-    };
-    const fieldError = (name) => data.errors?.[name]?.[0] && <small className="auth-field-error">{data.errors[name][0]}</small>;
-    const csrf = <input type="hidden" name="_token" value={config.csrf} />;
-    const titles = {
-        'auth-login': ['Bienvenue', 'Connectez-vous pour suivre vos demandes et accéder à votre espace.'],
-        'auth-register': ['Créer un compte acheteur', 'Rejoignez la plateforme pour demander une mise en relation.'],
-        'auth-forgot': ['Mot de passe oublié ?', 'Recevez un lien sécurisé pour choisir un nouveau mot de passe.'],
-        'auth-reset': ['Choisir un nouveau mot de passe', 'Votre nouveau mot de passe protégera votre compte.'],
-        'auth-verify': ['Confirmez votre adresse e-mail', 'Saisissez le code à six chiffres envoyé à votre adresse e-mail après votre inscription.'],
-        'auth-two-factor': [useRecovery ? 'Code de récupération' : 'Vérification en deux étapes', useRecovery ? 'Saisissez l’un de vos codes de secours.' : 'Saisissez le code affiché dans votre application d’authentification.'],
-        'auth-confirm': ['Confirmez votre mot de passe', 'Cette vérification protège les réglages sensibles de votre compte.'],
-    };
-    const [heading, description] = titles[page] || titles['auth-login'];
-    let form;
-    if (page === 'auth-login') form = <div className="auth-form">{passkeysSupported && <><button className="button button-light" type="button" onClick={signInWithPasskey} disabled={passkeyLoading}>{passkeyLoading ? 'Connexion en cours…' : 'Se connecter avec une clé d’accès'}</button>{passkeyError && <small className="auth-field-error">{passkeyError}</small>}<div className="auth-divider"><span>ou avec votre identifiant</span></div></>}<form method="POST" action={route.loginStore} className="auth-form">{csrf}<label>Identifiant ou adresse e-mail<input name="email" type="text" required autoComplete="username" autoFocus defaultValue={data.email} placeholder="admin ou nom@exemple.com" />{fieldError('email')}</label><label>Mot de passe<input name="password" type="password" required autoComplete="current-password" placeholder="Votre mot de passe" />{fieldError('password')}</label><div className="auth-form-row"><label className="auth-check"><input name="remember" type="checkbox" value="1" /> Se souvenir de moi</label><a href={route.passwordRequest}>Mot de passe oublié ?</a></div><button className="button button-primary" type="submit">Se connecter</button><p className="auth-switch">Pas encore de compte ? <a href={route.register}>Créer mon compte</a></p></form></div>;
-    else if (page === 'auth-register') form = <form method="POST" action={route.registerStore} className="auth-form">{csrf}<label>Nom complet<input name="name" required autoComplete="name" autoFocus defaultValue={data.name} placeholder="Votre nom" />{fieldError('name')}</label><label>Adresse e-mail<input name="email" type="email" required autoComplete="email" defaultValue={data.email} placeholder="nom@exemple.com" />{fieldError('email')}</label><label>Mot de passe<input name="password" type="password" required minLength="8" autoComplete="new-password" placeholder="8 caractères minimum" />{fieldError('password')}</label><label>Confirmer le mot de passe<input name="password_confirmation" type="password" required minLength="8" autoComplete="new-password" placeholder="Répétez le mot de passe" />{fieldError('password')}</label><div className="auth-privacy-row"><label className="auth-check"><input type="checkbox" name="privacy_accepted" value="1" required checked={privacyAccepted} onChange={(event) => setPrivacyAccepted(event.target.checked)} /> J’ai lu et j’accepte la politique de confidentialité</label><button className="auth-inline-link" type="button" onClick={() => setPrivacyOpen(true)}>Lire la politique</button></div>{fieldError('privacy_accepted')}<button className="button button-primary" type="submit">Créer mon compte</button><p className="auth-switch">Déjà inscrit ? <a href={route.login}>Se connecter</a></p></form>;
-    else if (page === 'auth-forgot') form = <form method="POST" action={route.passwordEmail} className="auth-form">{csrf}<label>Adresse e-mail<input name="email" type="email" required autoFocus defaultValue={data.email} placeholder="nom@exemple.com" />{fieldError('email')}</label><button className="button button-primary" type="submit">Recevoir le lien de réinitialisation</button><p className="auth-switch"><a href={route.login}>Retour à la connexion</a></p></form>;
-    else if (page === 'auth-reset') form = <form method="POST" action={route.passwordUpdate} className="auth-form">{csrf}<input type="hidden" name="token" value={data.token || ''} /><label>Adresse e-mail<input name="email" type="email" required defaultValue={data.email} />{fieldError('email')}</label><label>Nouveau mot de passe<input name="password" type="password" required minLength="8" autoComplete="new-password" />{fieldError('password')}</label><label>Confirmer le mot de passe<input name="password_confirmation" type="password" required minLength="8" autoComplete="new-password" />{fieldError('password')}</label><button className="button button-primary" type="submit">Réinitialiser le mot de passe</button></form>;
-    else if (page === 'auth-verify') form = <div className="auth-form"><form method="POST" action={route.verificationCodeVerify} className="auth-form">{csrf}<label>Code de vérification<input name="code" type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength="6" minLength="6" required autoFocus autoComplete="one-time-code" placeholder="123456" />{fieldError('code')}</label><button className="button button-primary" type="submit">Confirmer mon adresse</button></form><form method="POST" action={route.verificationCodeResend}>{csrf}<button className="button button-light" type="submit">Renvoyer le code</button></form><form method="POST" action={route.logout}>{csrf}<button className="auth-logout" type="submit">Se déconnecter</button></form></div>;
-    else if (page === 'auth-two-factor') form = <form method="POST" action={route.twoFactorStore} className="auth-form">{csrf}{useRecovery ? <label>Code de récupération<input name="recovery_code" required autoFocus autoComplete="one-time-code" />{fieldError('recovery_code')}</label> : <label>Code d’authentification<input name="code" inputMode="numeric" maxLength="6" required autoFocus autoComplete="one-time-code" />{fieldError('code')}</label>}<button className="button button-primary" type="submit">Continuer</button><button className="auth-logout" type="button" onClick={() => setUseRecovery((value) => !value)}>Utiliser {useRecovery ? 'un code d’authentification' : 'un code de récupération'}</button></form>;
-    else form = <form method="POST" action={route.confirmPasswordStore} className="auth-form">{csrf}<label>Mot de passe<input name="password" type="password" required autoFocus autoComplete="current-password" />{fieldError('password')}</label><button className="button button-primary" type="submit">Confirmer</button></form>;
-    return <main className="auth-screen"><a className="auth-brand" href={route.home}><span className="brand-leaf has-logo"><img src="/images/logo.png" alt="" /></span><span>Marchés maraîchers<small>Bénin · Information de prix</small></span></a><section className="auth-card"><aside className="auth-photo-panel"><span className="auth-photo-badge"><Icon name="map-pin" /> Marchés du Bénin</span><div className="auth-photo-copy"><span>UNE PLATEFORME POUR NOS FILIÈRES</span><h2>Des prix clairs.<br /><em>Des échanges justes.</em></h2><p>Rapprocher producteurs, commerçants et acheteurs grâce à une information utile.</p></div><small className="auth-photo-caption">Produits locaux · Informations de marché</small></aside><div className="auth-form-panel"><div className="eyebrow">Espace sécurisé · Bénin</div><h1>{heading}</h1><p className="auth-description">{description}</p>{data.statusMessage && <div className="flash-success">{data.statusMessage === 'verification-code-sent' ? 'Un nouveau code de vérification a été envoyé à votre adresse e-mail.' : data.statusMessage === 'verification-link-sent' ? 'Un nouveau lien de vérification a été envoyé.' : data.statusMessage}</div>}{Object.keys(data.errors || {}).length > 0 && <div className="flash-error">Certains champs doivent être vérifiés.</div>}{form}</div></section><a className="auth-back" href={route.home}><Icon name="arrow-left" /> Retour à la plateforme</a>{privacyOpen && page === 'auth-register' && <div className="privacy-backdrop" role="presentation" onClick={() => setPrivacyOpen(false)}><section className="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title" onClick={(event) => event.stopPropagation()}><span className="privacy-kicker">CONFIDENTIALITÉ · BÉNIN</span><h2 id="privacy-modal-title">Vos données, vos droits</h2><p>Pour créer votre compte acheteur, nous traitons votre nom, votre adresse e-mail et un mot de passe haché. Ils servent à vérifier votre adresse, sécuriser vos demandes de mise en relation et vous recontacter.</p><ul><li>Aucune donnée n’est vendue : les coordonnées des producteurs ne sont révélées qu’après validation.</li><li>Vous pouvez consulter, corriger ou supprimer vos données depuis les réglages du compte.</li><li>Les jetons de l’application mobile restent dans le coffre sécurisé du téléphone.</li></ul><a className="privacy-full-link" href={route.privacy} target="_blank" rel="noreferrer">Lire la politique complète <Icon name="arrow-right" /></a><div className="privacy-actions"><button className="button button-primary" type="button" onClick={() => { setPrivacyAccepted(true); setPrivacyOpen(false); }}>J’ai lu et j’accepte</button><button className="button button-light" type="button" onClick={() => { setPrivacyAccepted(false); setPrivacyOpen(false); }}>Pas maintenant</button></div></section></div>}</main>;
-}
-
 function App() {
     const { page, props } = config;
+    if (page.startsWith('auth-')) return <AuthPage page={page} data={props} />;
+    if (PUBLIC_PAGES.includes(page)) return <PublicApp page={page} props={props} />;
+    return <LegacyApp page={page} props={props} />;
+}
+
+/** Dashboards and auth pages; the public pages moved to bulletin.jsx. */
+function LegacyApp({ page, props }) {
     useEffect(() => {
         const updateProgress = () => {
             const scrollable = document.documentElement.scrollHeight - window.innerHeight;

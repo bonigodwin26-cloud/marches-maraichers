@@ -3,14 +3,24 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#053c2e">
+    <meta name="theme-color" content="{{ in_array($page, ['home', 'prices', 'markets', 'products', 'about', 'detail', 'requests'], true) ? '#f4f6f0' : '#053c2e' }}">
     <title>{{ $title }} — Marchés maraîchers du Bénin</title>
+    @php($bulletinPage = in_array($page, ['home', 'prices', 'markets', 'products', 'about', 'detail', 'requests'], true) || str_starts_with($page, 'auth-'))
+    @if($bulletinPage)
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=bricolage-grotesque:600,700,800|public-sans:400,500,600,700&display=swap">
+    <link rel="stylesheet" href="{{ asset('css/bulletin.css') }}?v={{ filemtime(public_path('css/bulletin.css')) }}">
+    {{-- Apply the saved theme before the first paint (no white flash in dark mode). --}}
+    <script>try { if (localStorage.getItem('market-theme') === 'dark') document.documentElement.dataset.bulletinDark = '1'; } catch (e) {}</script>
+    @else
     <link rel="stylesheet" href="{{ asset('css/marketplace.css') }}?v={{ filemtime(public_path('css/marketplace.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-console.css') }}?v={{ filemtime(public_path('css/admin-console.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/user-console.css') }}?v={{ filemtime(public_path('css/user-console.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/mobile-polish.css') }}?v={{ filemtime(public_path('css/mobile-polish.css')) }}">
+    @endif
 </head>
-<body class="market-app" data-page="{{ $page }}">
+<body class="{{ $bulletinPage ? 'bl-body' : 'market-app' }}" data-page="{{ $page }}">
+    @if($bulletinPage)<script>if (document.documentElement.dataset.bulletinDark) document.body.dataset.theme = 'dark';</script>@endif
     <div id="marketplace-root"></div>
     <script>window.marketplaceConfig = {{ Illuminate\Support\Js::from([
         'page' => $page,

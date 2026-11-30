@@ -17,13 +17,20 @@ class MarketplaceController extends Controller
 {
     public function index(Request $request): View
     {
-        $observations = PriceObservation::query()->with(['product', 'market'])->where('status', 'published')->latest('observed_at')->take(3)->get();
+        // The bulletin: the latest published price of each product on each market.
+        $bulletin = PriceObservation::query()->with(['product', 'market'])->where('status', 'published')
+            ->latest('observed_at')->take(300)->get()
+            ->unique(fn (PriceObservation $observation) => $observation->product_id.'-'.$observation->market_id)
+            ->take(10)->values();
 
         return $this->renderReactPage('home', 'Accueil', [
-            'observations' => $observations->map(fn (PriceObservation $observation) => $this->observationData($observation))->values(),
+            'observations' => $this->withPriceChanges($bulletin),
+            'lastObservedAt' => $bulletin->first()?->observed_at?->toIso8601String(),
             'publishedCount' => PriceObservation::where('status', 'published')->count(),
             'marketCount' => Market::where('is_active', true)->count(),
             'productCount' => Product::where('is_active', true)->count(),
+            'markets' => Market::where('is_active', true)->orderBy('name')->get(['id', 'name', 'commune'])->toArray(),
+            'products' => Product::where('is_active', true)->orderBy('name')->get(['id', 'name', 'unit'])->toArray(),
         ]);
     }
 
@@ -46,7 +53,7 @@ class MarketplaceController extends Controller
             ->withQueryString();
 
         return $this->renderReactPage('prices', 'Prix du jour', [
-            'items' => collect($observations->items())->map(fn (PriceObservation $observation) => $this->observationData($observation))->values(),
+            'items' => $this->withPriceChanges(collect($observations->items())),
             'products' => Product::where('is_active', true)->orderBy('name')->get(['id', 'name'])->toArray(),
             'markets' => Market::where('is_active', true)->orderBy('name')->get(['id', 'name', 'commune'])->toArray(),
             'selectedProduct' => $request->input('product'),
@@ -209,6 +216,28 @@ class MarketplaceController extends Controller
     }
 
     /** @return array<string, mixed> */
+    /**
+     * Observation payloads with the previous published price for the same product on the same market,
+     * so pages can say "en baisse de 6 %" instead of showing a bare number.
+     *
+     * @param  \Illuminate\Support\Collection<int, PriceObservation>  $observations
+     */
+    private function withPriceChanges(\Illuminate\Support\Collection $observations): \Illuminate\Support\Collection
+    {
+        return $observations->map(function (PriceObservation $observation) {
+            $previous = PriceObservation::query()->where('status', 'published')
+                ->where('product_id', $observation->product_id)->where('market_id', $observation->market_id)
+                ->where('observed_at', '<', $observation->observed_at)
+                ->latest('observed_at')->value('price_xof');
+            $change = $previous ? round((($observation->price_xof - $previous) / $previous) * 100, 1) : null;
+
+            return $this->observationData($observation) + [
+                'previous_price_xof' => $previous ? (int) $previous : null,
+                'change_percent' => $change,
+            ];
+        })->values();
+    }
+
     private function observationData(PriceObservation $observation): array
     {
         return [
@@ -218,6 +247,7 @@ class MarketplaceController extends Controller
             'quality' => $observation->quality,
             'available_quantity' => $observation->available_quantity,
             'observed_at' => $observation->observed_at->format('d/m/Y à H:i'),
+            'observed_on' => $observation->observed_at->toIso8601String(),
             'product' => $observation->product ? $observation->product->only(['id', 'name', 'category', 'unit']) + [
                 'image_url' => $observation->product->image_path ? Storage::disk('public')->url($observation->product->image_path) : null,
             ] : null,

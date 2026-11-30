@@ -294,3 +294,40 @@ body.market-app:is([data-page="admin"], [data-page="buyer-dashboard"], [data-pag
 .account-avatar,.admin-user-avatar{position:relative;overflow:hidden}.account-avatar img,.admin-user-avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:50%}
 /* Brand logo (public/images/logo.png): white disc so the green mark reads on every background. */
 .has-logo{background:#fff!important;border-color:transparent!important;padding:3px;overflow:hidden}.has-logo img{display:block;width:100%;height:100%;object-fit:contain}
+
+/* ---- Dashboard design pass ---- */
+/* Brand logo: bigger disc, thin ring, so the mark stays crisp on the dark sidebar. */
+.admin-brand-mark.has-logo{flex:0 0 48px;width:48px;height:48px;padding:2px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.admin-side-foot>.admin-brand-mark.has-logo{flex-basis:38px;width:38px;height:38px}
+/* Compact welcome banner: content comes above the fold. */
+.admin-welcome{min-height:0;padding:20px 28px;margin-bottom:18px;align-items:center}
+.admin-welcome h2{margin:4px 0 2px;font-size:clamp(22px,2vw,30px)}
+/* Readable small text (light theme; dark-theme rules keep their own colours). */
+.admin-kicker{font-size:12px}
+.admin-kpi-label{font-size:13px;color:#46564d}
+.admin-kpi-card small,.admin-panel-meta,.admin-chart-footer{font-size:12px;color:#56655c}
+.admin-date-chip{font-size:12px}
+.admin-side-brand small{font-size:12px}
+.admin-side-link b{min-width:22px;height:22px;font-size:12px;background:#d9f36b;color:#123d2b}
+/* Price bars: one bar per observation, value on top, product and date below. */
+.admin-bars{display:grid;grid-template-columns:auto 1fr;gap:10px;margin:10px 0 12px}
+.admin-bars-scale{display:flex;flex-direction:column;justify-content:space-between;height:150px;padding-bottom:2px;color:#6b7a71;font-size:11px;text-align:right;white-space:nowrap}
+.admin-bars-plot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;min-width:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent 74px,var(--line) 74px,var(--line) 75px) top/100% 150px no-repeat}
+.admin-bar{display:flex;min-width:0;flex-direction:column;align-items:center;gap:3px}
+.admin-bar-track{position:relative;display:flex;width:100%;height:150px;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid #c9d6cc}
+.admin-bar-track b{margin-bottom:4px;color:#174d37;font-size:11px;font-weight:750;white-space:nowrap}
+.admin-bar-track span{display:block;width:min(100%,34px);border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#3c8a5a,#174d37);transition:filter .15s}
+.admin-bar:hover .admin-bar-track span{filter:brightness(1.2)}
+.admin-bar small{max-width:100%;overflow:hidden;color:#56655c;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.admin-bar small.admin-bar-product{color:#24352c;font-weight:650}
+@media(max-width:760px){.admin-bars-plot{gap:4px}.admin-bar-track b{font-size:10px;writing-mode:vertical-rl;transform:rotate(180deg)}}
+/* Validation queue (replaces the duplicated request counter). */
+.admin-pending-list{display:grid;gap:8px;margin:12px 0 14px;padding:0;list-style:none}
+.admin-pending-list li{display:grid;gap:2px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.08)}
+.admin-pending-list strong{color:#fff;font-size:13px}
+.admin-pending-list span{color:rgba(255,255,255,.75);font-size:12px}
+.admin-focus-panel p{color:rgba(255,255,255,.8);font-size:13px}
+/* Calm secondary action instead of a loud lime block. */
+.admin-focus-panel .admin-focus-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;border:1px solid rgba(255,255,255,.38);border-radius:12px;background:transparent;color:#fff;font-weight:750;cursor:pointer}
+.admin-focus-panel .admin-focus-button:hover{background:rgba(255,255,255,.1)}
+.admin-focus-panel .admin-focus-button .ui-icon{width:15px;height:15px}

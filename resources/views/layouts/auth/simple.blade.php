@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
-        <link rel="stylesheet" href="{{ asset('css/marketplace.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/marketplace.css') }}?v={{ filemtime(public_path('css/marketplace.css')) }}">
     </head>
     <body class="market-auth">
         <div class="auth-screen">

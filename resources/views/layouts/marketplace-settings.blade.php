@@ -2,9 +2,9 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     @include('partials.head')
-    <link rel="stylesheet" href="{{ asset('css/marketplace.css') }}?v=20261014-5">
-    <link rel="stylesheet" href="{{ asset('css/admin-console.css') }}?v=20">
-    <link rel="stylesheet" href="{{ asset('css/settings-console.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/marketplace.css') }}?v={{ filemtime(public_path('css/marketplace.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-console.css') }}?v={{ filemtime(public_path('css/admin-console.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/settings-console.css') }}?v={{ filemtime(public_path('css/settings-console.css')) }}">
 </head>
 <body class="market-app settings-console" data-page="admin">
     <div class="admin-console settings-admin-console">

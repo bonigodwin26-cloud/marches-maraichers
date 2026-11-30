@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#053c2e">
     <title>{{ $title ?? 'Marchés maraîchers — Bénin' }}</title>
-    <link rel="stylesheet" href="{{ asset('css/marketplace.css') }}?v=20261121-15">
+    <link rel="stylesheet" href="{{ asset('css/marketplace.css') }}?v={{ filemtime(public_path('css/marketplace.css')) }}">
 </head>
 <body class="market-app">
 <aside class="app-sidebar">

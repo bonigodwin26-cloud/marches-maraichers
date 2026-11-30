@@ -9,7 +9,7 @@
 </head>
 <body class="market-app">
 <aside class="app-sidebar">
-    <a class="sidebar-brand" href="{{ route('home') }}"><span class="brand-leaf"><x-ui-icon name="sprout" /></span><span>Marchés maraîchers<small>Bénin · Information de prix</small></span></a>
+    <a class="sidebar-brand" href="{{ route('home') }}"><span class="brand-leaf has-logo"><img src="{{ asset('images/logo.png') }}" alt=""></span><span>Marchés maraîchers<small>Bénin · Information de prix</small></span></a>
     <nav class="sidebar-nav" aria-label="Navigation principale">
         <a @class(['active' => request()->routeIs('home')]) @if(request()->routeIs('home')) aria-current="page" @endif href="{{ route('home') }}"><x-ui-icon name="house" />Accueil</a>
         <a @class(['active' => request()->routeIs('prices.index')]) @if(request()->routeIs('prices.index')) aria-current="page" @endif href="{{ route('prices.index') }}"><x-ui-icon name="chart-no-axes-column-increasing" />Prix du jour</a>

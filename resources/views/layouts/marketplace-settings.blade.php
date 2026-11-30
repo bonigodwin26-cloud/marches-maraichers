@@ -11,7 +11,7 @@
         <button class="admin-menu-backdrop" type="button" aria-label="Fermer le menu"></button>
         <aside class="admin-sidebar settings-dashboard-sidebar" id="settingsSidebar" aria-label="Navigation des paramètres">
             @if (auth()->user()->is_admin)
-                <a class="admin-side-brand" href="{{ route('admin.index') }}"><span class="admin-brand-mark"><x-ui-icon name="sprout" /></span><span>Marchés maraîchers<small>Bénin · Administration</small></span></a>
+                <a class="admin-side-brand" href="{{ route('admin.index') }}"><span class="admin-brand-mark has-logo"><img src="{{ asset('images/logo.png') }}" alt=""></span><span>Marchés maraîchers<small>Bénin · Administration</small></span></a>
                 <span class="admin-side-caption">MENU PRINCIPAL</span>
                 <nav class="admin-side-nav">
                     <a class="admin-side-link" href="{{ route('admin.index') }}"><x-ui-icon name="chart-no-axes-column-increasing" />Tableau de bord</a>
@@ -25,7 +25,7 @@
                     <a class="admin-side-link is-active" href="{{ route('profile.edit') }}"><x-ui-icon name="settings" />Paramètres</a>
                 </nav>
             @elseif (auth()->user()->is_collector)
-                <a class="admin-side-brand" href="{{ route('collector.dashboard') }}"><span class="admin-brand-mark"><x-ui-icon name="sprout" /></span><span>Marchés maraîchers<small>Bénin · Collecte</small></span></a>
+                <a class="admin-side-brand" href="{{ route('collector.dashboard') }}"><span class="admin-brand-mark has-logo"><img src="{{ asset('images/logo.png') }}" alt=""></span><span>Marchés maraîchers<small>Bénin · Collecte</small></span></a>
                 <span class="admin-side-caption">MON ESPACE</span>
                 <nav class="admin-side-nav">
                     <a class="admin-side-link" href="{{ route('collector.dashboard') }}"><x-ui-icon name="chart-no-axes-column-increasing" />Tableau de bord</a>
@@ -34,7 +34,7 @@
                     <a class="admin-side-link is-active" href="{{ route('profile.edit') }}"><x-ui-icon name="settings" />Paramètres</a>
                 </nav>
             @else
-                <a class="admin-side-brand" href="{{ route('home') }}"><span class="admin-brand-mark"><x-ui-icon name="sprout" /></span><span>Marchés maraîchers<small>Bénin · Mon compte</small></span></a>
+                <a class="admin-side-brand" href="{{ route('home') }}"><span class="admin-brand-mark has-logo"><img src="{{ asset('images/logo.png') }}" alt=""></span><span>Marchés maraîchers<small>Bénin · Mon compte</small></span></a>
                 <span class="admin-side-caption">MON ESPACE</span>
                 <nav class="admin-side-nav">
                     <a class="admin-side-link" href="{{ route('home') }}"><x-ui-icon name="house" />Accueil</a>
@@ -42,7 +42,7 @@
                     <a class="admin-side-link is-active" href="{{ route('profile.edit') }}"><x-ui-icon name="settings" />Paramètres</a>
                 </nav>
             @endif
-            <div class="admin-side-foot"><span class="admin-brand-mark"><x-ui-icon name="sprout" /></span><span><strong>Des prix plus justes</strong><small>Pour les marchés du Bénin</small></span></div>
+            <div class="admin-side-foot"><span class="admin-brand-mark has-logo"><img src="{{ asset('images/logo.png') }}" alt=""></span><span><strong>Des prix plus justes</strong><small>Pour les marchés du Bénin</small></span></div>
         </aside>
         <main class="admin-content settings-console-main">
             <header class="admin-titlebar settings-titlebar">

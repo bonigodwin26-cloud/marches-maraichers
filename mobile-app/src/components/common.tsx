@@ -1,6 +1,6 @@
 import { SymbolView } from 'expo-symbols';
 import React from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '@/constants/palette';
@@ -39,7 +39,7 @@ export function AppIcon({ name, size = 20, color = colors.forest }: { name: Icon
 export function AppHeader({ subtitle = 'Bénin · Information de prix' }: { subtitle?: string }) {
   return (
     <View style={styles.header}>
-      <View style={styles.brandMark}><AppIcon name="leaf" size={22} color={colors.lime} /></View>
+      <View style={styles.brandMark}><Image source={require('@/assets/images/logo.png')} style={styles.brandLogo} resizeMode="contain" accessibilityIgnoresInvertColors /></View>
       <View style={styles.brandCopy}>
         <Text style={styles.brandName}>Marchés maraîchers</Text>
         <Text style={styles.brandSubtitle}>{subtitle}</Text>
@@ -132,7 +132,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   pageContent: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 28, gap: 17 },
   header: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  brandMark: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center' },
+  brandMark: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  brandLogo: { width: 36, height: 36 },
   brandCopy: { flex: 1 },
   brandName: { color: colors.ink, fontWeight: '800', fontSize: 15 },
   brandSubtitle: { color: colors.muted, fontSize: 13, marginTop: 2 },

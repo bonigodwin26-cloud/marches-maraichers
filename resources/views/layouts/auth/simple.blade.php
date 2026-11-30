@@ -17,7 +17,7 @@
                     <div class="auth-visual-facts"><span><x-ui-icon name="shield-check" /> Informations vérifiées</span><span><x-ui-icon name="heart-handshake" /> Soutien aux filières locales</span></div>
                 </section>
                 <section class="auth-form-shell">
-                    <a href="{{ route('home') }}" class="auth-brand" wire:navigate><span class="auth-brand-mark"><x-ui-icon name="sprout" /></span><span>Marchés maraîchers<small>Bénin · Information de prix</small></span></a>
+                    <a href="{{ route('home') }}" class="auth-brand" wire:navigate><span class="auth-brand-mark has-logo"><img src="{{ asset('images/logo.png') }}" alt=""></span><span>Marchés maraîchers<small>Bénin · Information de prix</small></span></a>
                     <div class="auth-form-content">{{ $slot }}</div>
                     <a href="{{ route('home') }}" class="auth-return" wire:navigate><x-ui-icon name="arrow-left" /> Retour aux prix du marché</a>
                 </section>

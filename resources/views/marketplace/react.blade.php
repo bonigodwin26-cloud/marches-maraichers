@@ -61,6 +61,7 @@
         ],
         'user' => auth()->check() ? [
             'name' => auth()->user()->name,
+            'avatarUrl' => auth()->user()->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url(auth()->user()->avatar_path) : null,
             'isAdmin' => auth()->user()->is_admin,
             'isCollector' => auth()->user()->is_collector || auth()->user()->is_admin,
         ] : null,

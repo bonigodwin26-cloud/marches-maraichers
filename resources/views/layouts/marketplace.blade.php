@@ -44,7 +44,7 @@
         <button class="theme-chip" id="themeToggle" type="button" aria-label="Activer le thème sombre" aria-pressed="false"><span class="theme-side-icon theme-side-sun" aria-hidden="true"><x-ui-icon name="sun" /></span><span class="theme-side-icon theme-side-moon" aria-hidden="true"><x-ui-icon name="moon" /></span><span class="theme-thumb" aria-hidden="true"><x-ui-icon name="sun" class="theme-thumb-sun" /><x-ui-icon name="moon" class="theme-thumb-moon" /></span><span class="sr-only">Changer de thème</span></button>
         <div class="topbar-popover-anchor account-anchor">
         @auth
-            <button class="account-menu account-trigger" id="accountButton" type="button" aria-expanded="false" aria-controls="accountPanel"><span class="account-avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span><span>Mon compte</span><x-ui-icon name="chevron-down" class="account-chevron" /></button>
+            <button class="account-menu account-trigger" id="accountButton" type="button" aria-expanded="false" aria-controls="accountPanel"><span class="account-avatar">@if(auth()->user()->avatar_path)<img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url(auth()->user()->avatar_path) }}" alt="">@else{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}@endif</span><span>Mon compte</span><x-ui-icon name="chevron-down" class="account-chevron" /></button>
             <div class="topbar-popover account-panel" id="accountPanel" role="menu" aria-labelledby="accountButton" hidden>
                 <div class="popover-user">Connecté en tant que <strong>{{ auth()->user()->name }}</strong></div>
                 <a role="menuitem" href="{{ route('my-requests') }}"><x-ui-icon name="mail" /> Mes demandes</a>

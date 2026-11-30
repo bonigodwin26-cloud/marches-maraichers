@@ -37,6 +37,16 @@ class CreateMarketAdminCommand extends Command
                 'email' => ['required', 'email', 'max:255', 'unique:users,email'],
                 'password' => ['required', 'string', 'min:12'],
             ],
+            // Explicit messages: the app ships no translated validation file for the console.
+            [
+                'name.required' => 'Le nom est obligatoire.',
+                'name.max' => 'Le nom ne doit pas dépasser 120 caractères.',
+                'email.required' => 'L’adresse e-mail est obligatoire.',
+                'email.email' => 'L’adresse e-mail n’est pas valide.',
+                'email.unique' => 'Un compte existe déjà avec cette adresse e-mail.',
+                'password.required' => 'Le mot de passe est obligatoire.',
+                'password.min' => 'Le mot de passe doit contenir au moins 12 caractères.',
+            ],
         );
 
         if ($validator->fails()) {

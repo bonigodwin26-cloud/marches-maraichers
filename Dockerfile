@@ -22,10 +22,11 @@ RUN npm run build
 # 3. Runtime: Apache + PHP 8.4.
 FROM php:8.4-apache
 
+# The -dev packages stay installed: purging them would also remove the runtime
+# libraries (libicu, libzip) that the intl and zip extensions load.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq-dev libicu-dev libzip-dev \
     && docker-php-ext-install pdo_pgsql intl zip bcmath opcache \
-    && apt-get purge -y --auto-remove libicu-dev libzip-dev \
     && rm -rf /var/lib/apt/lists/* \
     && a2enmod rewrite headers \
     && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"

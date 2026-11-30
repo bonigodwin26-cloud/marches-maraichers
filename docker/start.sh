@@ -24,10 +24,12 @@ php artisan migrate --force
 
 # Optional first admin account, created once from environment variables.
 if [ -n "${MARKET_ADMIN_EMAIL:-}" ] && [ -n "${MARKET_ADMIN_PASSWORD:-}" ]; then
+    # A bad value must not take the whole site down: report it and keep serving.
     php artisan market:admin:create --no-interaction --if-missing \
         --name="${MARKET_ADMIN_NAME:-Équipe marchés}" \
         --email="${MARKET_ADMIN_EMAIL}" \
-        --password="${MARKET_ADMIN_PASSWORD}"
+        --password="${MARKET_ADMIN_PASSWORD}" \
+        || echo "ATTENTION : compte admin non créé. Corrigez MARKET_ADMIN_EMAIL / MARKET_ADMIN_PASSWORD dans Render puis redéployez."
 fi
 
 # Optional demonstration prices (the seeder skips itself when demo data already exists).

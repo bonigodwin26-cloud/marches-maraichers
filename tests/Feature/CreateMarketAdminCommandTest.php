@@ -23,4 +23,13 @@ class CreateMarketAdminCommandTest extends TestCase
         $this->assertTrue($admin->is_admin);
         $this->assertNotNull($admin->email_verified_at);
     }
+
+    public function test_a_short_password_fails_with_a_readable_message(): void
+    {
+        $this->artisan('market:admin:create', ['--name' => 'Équipe', '--email' => 'admin@example.test', '--password' => 'court', '--no-interaction' => true])
+            ->expectsOutputToContain('au moins 12 caractères')
+            ->assertFailed();
+
+        $this->assertSame(0, User::count());
+    }
 }

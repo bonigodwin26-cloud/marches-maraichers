@@ -86,3 +86,8 @@ body.market-app[data-theme="dark"] .button-primary { color: #0f1a13; }
 @media (prefers-reduced-motion: reduce) {
     body.market-app *, body.market-app *::before, body.market-app *::after { animation: none !important; transition: none !important; }
 }
+
+/* No all-caps anywhere in the consoles: sentence case, normal tracking, readable table headers. */
+body.market-app * { text-transform: none !important; }
+body.market-app :is(th, .eyebrow, .facts dt, .status-pill, .request-status) { letter-spacing: 0 !important; }
+body.market-app th { font-size: 13px; font-weight: 600; color: var(--muted); }

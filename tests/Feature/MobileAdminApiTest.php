@@ -30,7 +30,7 @@ class MobileAdminApiTest extends TestCase
     private function actingAsAdmin(): User
     {
         $admin = User::factory()->create();
-        $admin->forceFill(['is_admin' => true])->save();
+        $admin->forceFill(['is_admin' => true, 'two_factor_confirmed_at' => now()])->save();
         Sanctum::actingAs($admin, ['mobile']);
 
         return $admin;
@@ -51,6 +51,17 @@ class MobileAdminApiTest extends TestCase
 
         $this->getJson('/api/mobile/v1/admin/dashboard')->assertForbidden();
         $this->postJson('/api/mobile/v1/admin/prices', [])->assertForbidden();
+    }
+
+    public function test_admins_without_two_factor_get_an_explicit_error(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        Sanctum::actingAs($admin, ['mobile']);
+
+        $this->getJson('/api/mobile/v1/admin/dashboard')
+            ->assertForbidden()
+            ->assertJsonPath('code', 'two_factor_required');
     }
 
     public function test_login_payload_flags_admins(): void

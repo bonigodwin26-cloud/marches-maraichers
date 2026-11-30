@@ -31,6 +31,9 @@ services:
         value: fr
       - key: APP_TIMEZONE
         value: Africa/Porto-Novo
+      # HTTPS ends at Render's proxy: trust its X-Forwarded-* headers.
+      - key: TRUSTED_PROXIES
+        value: "*"
       - key: LOG_CHANNEL
         value: stderr
       - key: LOG_LEVEL

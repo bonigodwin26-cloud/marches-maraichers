@@ -7,6 +7,7 @@ import { useSession } from '@/lib/session';
 const tabs = [
   ['index', '/', '⌂', 'Accueil'],
   ['prices', '/prices', '▥', 'Prix'],
+  ['collect', '/collect', '✎', 'Collecter'],
   ['markets', '/markets', '⌖', 'Marchés'],
   ['requests', '/requests', '▤', 'Demandes'],
   ['admin', '/admin', '✓', 'Admin'],
@@ -15,8 +16,11 @@ const tabs = [
 
 export default function AppTabs() {
   const { user } = useSession();
-  // Android caps the native tab bar at 5 items: admins swap the buyer tab for the admin one.
-  const visibleTabs = tabs.filter(([name]) => (name === 'admin' ? !!user?.is_admin : name === 'requests' ? !user?.is_admin : true));
+  // Same five tabs per role as the native bar (Android caps it at 5).
+  const isAdmin = !!user?.is_admin;
+  const isCollector = !isAdmin && !!user?.is_collector;
+  const hidden: Record<string, boolean> = { collect: !isCollector, markets: isCollector, requests: isAdmin, admin: !isAdmin };
+  const visibleTabs = tabs.filter(([name]) => !hidden[name]);
 
   return (
     <Tabs>

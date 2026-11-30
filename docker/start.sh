@@ -8,6 +8,11 @@ PORT="${PORT:-10000}"
 sed -ri "s/^Listen [0-9]+/Listen ${PORT}/" /etc/apache2/ports.conf
 sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf
 
+# bootstrap/app.php reads TRUSTED_PROXIES on every request: hand it to Apache's PHP workers.
+if [ -n "${TRUSTED_PROXIES:-}" ]; then
+    echo "PassEnv TRUSTED_PROXIES" > /etc/apache2/conf-enabled/trusted-proxies.conf
+fi
+
 # Render's generated secret is plain base64; Laravel expects the "base64:" prefix.
 if [ -n "${APP_KEY:-}" ] && [[ "${APP_KEY}" != base64:* ]]; then
     export APP_KEY="base64:${APP_KEY}"

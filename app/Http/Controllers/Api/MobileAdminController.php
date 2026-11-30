@@ -100,7 +100,7 @@ class MobileAdminController extends Controller
     public function reviewRequest(Request $request, ContactRequest $contactRequest, MarketReview $review): JsonResponse
     {
         abort_unless($contactRequest->status === 'pending', 409, 'Cette demande a déjà été traitée.');
-        $data = $review->validateRequestDecision($request);
+        $data = $review->validateRequestDecision($request, $contactRequest);
         $review->reviewRequest($contactRequest, $data, $request->user());
 
         return response()->json([

@@ -5,6 +5,9 @@ import { useSession } from '@/lib/session';
 
 export default function AppTabs() {
   const { user } = useSession();
+  // Android caps the native tab bar at 5 items, so each role gets its own five.
+  const isAdmin = !!user?.is_admin;
+  const isCollector = !isAdmin && !!user?.is_collector;
 
   return (
     <NativeTabs
@@ -20,16 +23,19 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf={{ default: 'chart.bar', selected: 'chart.bar.fill' }} md="bar_chart" />
         <NativeTabs.Trigger.Label>Prix</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="markets">
+      <NativeTabs.Trigger name="collect" hidden={!isCollector}>
+        <NativeTabs.Trigger.Icon sf={{ default: 'pencil.and.list.clipboard', selected: 'pencil.and.list.clipboard' }} md="edit_note" />
+        <NativeTabs.Trigger.Label>Collecter</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="markets" hidden={isCollector}>
         <NativeTabs.Trigger.Icon sf={{ default: 'storefront', selected: 'storefront.fill' }} md="storefront" />
         <NativeTabs.Trigger.Label>Marchés</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      {/* Android caps the native tab bar at 5 items: admins swap the buyer tab for the admin one. */}
-      <NativeTabs.Trigger name="requests" hidden={!!user?.is_admin}>
+      <NativeTabs.Trigger name="requests" hidden={isAdmin}>
         <NativeTabs.Trigger.Icon sf={{ default: 'bubble.left.and.bubble.right', selected: 'bubble.left.and.bubble.right.fill' }} md="chat_bubble" />
         <NativeTabs.Trigger.Label>Demandes</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="admin" hidden={!user?.is_admin}>
+      <NativeTabs.Trigger name="admin" hidden={!isAdmin}>
         <NativeTabs.Trigger.Icon sf={{ default: 'checkmark.shield', selected: 'checkmark.shield.fill' }} md="admin_panel_settings" />
         <NativeTabs.Trigger.Label>Admin</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>

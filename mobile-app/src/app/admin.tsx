@@ -183,7 +183,7 @@ function PriceSheetModal({ visible, options, token, onClose, onSaved }: { visibl
 
   const producerOptions: PickerOption[] = [
     { value: '', label: 'Aucun producteur précis' },
-    ...sortByMarket(options.producers, marketId).map((item) => ({ value: String(item.id), label: item.name, description: [item.market, item.phone].filter(Boolean).join(' · ') })),
+    ...producersOf(options.producers, marketId).map((item) => ({ value: String(item.id), label: item.name, description: [item.market, item.phone].filter(Boolean).join(' · ') })),
   ];
 
   const reset = () => {
@@ -228,7 +228,7 @@ function PriceSheetModal({ visible, options, token, onClose, onSaved }: { visibl
         <Field label={`Prix en F CFA${product?.unit ? ' par ' + product.unit : ''}`} value={price} onChangeText={setPrice} placeholder="Ex. 450" keyboardType="number-pad" />
         <Field label={`Quantité disponible${product?.unit ? ' en ' + product.unit : ''} (facultatif)`} value={quantity} onChangeText={setQuantity} placeholder="Ex. 120" keyboardType="decimal-pad" />
         {quantityInvalid ? <Text style={styles.formError}>La quantité doit être un nombre positif.</Text> : null}
-        <SelectField label="Producteur (facultatif)" value={producer?.name} placeholder="Aucun producteur précis" onPress={() => setPicker('producer')} />
+        {market ? <SelectField label="Producteur (facultatif)" value={producer?.name} placeholder="Aucun producteur précis" onPress={() => setPicker('producer')} /> : null}
         <Field label="Qualité (facultatif)" value={quality} onChangeText={setQuality} placeholder="Ex. Calibre moyen, bien mûre" />
         <Field label="Note interne (facultatif)" value={notes} onChangeText={setNotes} placeholder="Observation de terrain" multiline />
         <Text style={styles.formHint}>Date du relevé : maintenant. La fiche reste en attente jusqu’à sa validation.</Text>
@@ -236,8 +236,8 @@ function PriceSheetModal({ visible, options, token, onClose, onSaved }: { visibl
         <PrimaryButton label={busy ? 'Enregistrement…' : 'Enregistrer la fiche'} onPress={() => void submit()} disabled={!canSubmit} />
       </View>
       <OptionPicker visible={picker === 'product'} title="Choisir un produit" selectedValue={productId} options={options.products.map((item) => ({ value: String(item.id), label: item.name, description: [item.category, item.unit].filter(Boolean).join(' · ') }))} onSelect={(value) => { setProductId(value); setPicker(null); }} onClose={() => setPicker(null)} />
-      <OptionPicker visible={picker === 'market'} title="Choisir un marché" selectedValue={marketId} options={options.markets.map((item) => ({ value: String(item.id), label: item.name, description: [item.commune, item.department].filter(Boolean).join(' · ') }))} onSelect={(value) => { setMarketId(value); setPicker(null); }} onClose={() => setPicker(null)} />
-      <OptionPicker visible={picker === 'producer'} title="Choisir un producteur" subtitle={`${options.producers.length} producteurs`} selectedValue={producerId} options={producerOptions} onSelect={(value) => { setProducerId(value); setPicker(null); }} onClose={() => setPicker(null)} />
+      <OptionPicker visible={picker === 'market'} title="Choisir un marché" selectedValue={marketId} options={options.markets.map((item) => ({ value: String(item.id), label: item.name, description: [item.commune, item.department].filter(Boolean).join(' · ') }))} onSelect={(value) => { setMarketId(value); setProducerId(''); setPicker(null); }} onClose={() => setPicker(null)} />
+      <OptionPicker visible={picker === 'producer'} title="Choisir un producteur" subtitle={`Producteurs du marché ${market?.name ?? ''}`} selectedValue={producerId} options={producerOptions} onSelect={(value) => { setProducerId(value); setPicker(null); }} onClose={() => setPicker(null)} />
     </SheetFrame>
   );
 }
@@ -250,7 +250,7 @@ function RequestReviewModal({ item, options, token, onClose, onDone }: { item: A
   const [error, setError] = useState('');
 
   const marketKey = item?.market_id ? String(item.market_id) : '';
-  const producers = useMemo(() => sortByMarket(options.producers, marketKey), [options.producers, marketKey]);
+  const producers = useMemo(() => producersOf(options.producers, marketKey), [options.producers, marketKey]);
   const producer = producers.find((entry) => String(entry.id) === producerId);
 
   const decide = async (decision: 'approved' | 'rejected') => {
@@ -299,7 +299,7 @@ function RequestReviewModal({ item, options, token, onClose, onDone }: { item: A
             <PrimaryButton label={busy ? 'Envoi…' : 'Approuver et notifier'} onPress={() => void decide('approved')} disabled={busy || !producerId} />
             <PrimaryButton label="Rejeter la demande" onPress={confirmReject} disabled={busy} secondary />
           </View>
-          <OptionPicker visible={picking} title="Choisir un producteur" subtitle="Producteurs de ce marché en premier" selectedValue={producerId} options={producers.map((entry) => ({ value: String(entry.id), label: entry.name, description: [entry.market, entry.phone].filter(Boolean).join(' · ') }))} onSelect={(value) => { setProducerId(value); setPicking(false); }} onClose={() => setPicking(false)} />
+          <OptionPicker visible={picking} title="Choisir un producteur" subtitle={producers.length ? `Producteurs du marché ${item.market ?? ''}` : 'Aucun producteur enregistré sur ce marché'} selectedValue={producerId} options={producers.map((entry) => ({ value: String(entry.id), label: entry.name, description: [entry.market, entry.phone].filter(Boolean).join(' · ') }))} onSelect={(value) => { setProducerId(value); setPicking(false); }} onClose={() => setPicking(false)} />
         </>
       ) : null}
     </SheetFrame>
@@ -310,14 +310,10 @@ function DetailLine({ label, value }: { label: string; value: string }) {
   return <View style={styles.detailLine}><Text style={styles.detailLabel}>{label}</Text><Text style={styles.detailValue}>{value}</Text></View>;
 }
 
-/** Producers attached to the given market first, then the rest, each group alphabetical. */
-function sortByMarket<T extends { market_id?: number | null; name: string }>(items: T[], marketId: string): T[] {
-  if (!marketId) return items;
-  return [...items].sort((a, b) => {
-    const aLocal = String(a.market_id ?? '') === marketId ? 0 : 1;
-    const bLocal = String(b.market_id ?? '') === marketId ? 0 : 1;
-    return aLocal - bLocal || a.name.localeCompare(b.name, 'fr');
-  });
+/** The server only accepts a producer registered on the same market as the price or request. */
+function producersOf<T extends { market_id?: number | null }>(items: T[], marketId: string): T[] {
+  if (!marketId) return [];
+  return items.filter((item) => String(item.market_id ?? '') === marketId);
 }
 
 const styles = StyleSheet.create({

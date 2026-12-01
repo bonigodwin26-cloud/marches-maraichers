@@ -373,8 +373,207 @@ function App() {
     return <LegacyApp page={page} props={props} />;
 }
 
+function Topbar() {
+    const [openPanel, setOpenPanel] = useState(null);
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [theme, setTheme] = useState(() => localStorage.getItem('market-theme') === 'dark' ? 'dark' : 'light');
+    const user = config.user;
+
+    useEffect(() => {
+        document.body.dataset.theme = theme;
+        localStorage.setItem('market-theme', theme);
+    }, [theme]);
+
+    useEffect(() => {
+        const close = (event) => {
+            if (event.type === 'keydown' && event.key === 'Escape') setOpenPanel(null);
+            if (event.type === 'click' && !event.target.closest('.topbar-popover-anchor')) setOpenPanel(null);
+        };
+        document.addEventListener('click', close);
+        document.addEventListener('keydown', close);
+        return () => {
+            document.removeEventListener('click', close);
+            document.removeEventListener('keydown', close);
+        };
+    }, []);
+
+    const toggle = (name) => setOpenPanel((current) => current === name ? null : name);
+    return <header className="app-topbar">
+        <form className={`global-search${searchOpen ? ' is-open' : ''}`} method="GET" action={route.prices}><button className="search-toggle" type="button" aria-label={searchOpen ? 'Fermer la recherche' : 'Ouvrir la recherche'} aria-expanded={searchOpen} onClick={() => setSearchOpen((opened) => !opened)}><Icon name="search" /></button><input aria-label="Rechercher un produit ou un marché" type="search" name="q" defaultValue={config.query.q || ''} placeholder="Rechercher un produit, un marché" autoFocus={searchOpen} /></form>
+        <div className="topbar-actions">
+            <div className="topbar-popover-anchor">
+                <button className="topbar-notice" id="notificationsButton" type="button" aria-label="Ouvrir les notifications" aria-expanded={openPanel === 'notifications'} onClick={() => toggle('notifications')}><Icon name="bell" /></button>
+                {openPanel === 'notifications' && <section className="topbar-popover notification-panel"><h2>Notifications</h2><p>{user ? 'Suivez les décisions et les mises à jour liées à vos demandes.' : 'Connectez-vous pour suivre les mises à jour de vos demandes de mise en relation.'}</p><a href={user?.isAdmin ? route.admin : user ? route.buyerDashboard : route.login}>{user?.isAdmin ? 'Ouvrir l’espace équipe' : user ? 'Ouvrir mon espace' : 'Se connecter'} <Icon name="arrow-right" /></a></section>}
+            </div>
+            <button className="theme-chip" id="themeToggle" type="button" aria-label={theme === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'} aria-pressed={theme === 'dark'} onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}><span className="theme-side-icon theme-side-sun" aria-hidden="true"><Icon name="sun" /></span><span className="theme-side-icon theme-side-moon" aria-hidden="true"><Icon name="moon" /></span><span className="theme-thumb" aria-hidden="true"><Icon name="sun" className="theme-thumb-sun" /><Icon name="moon" className="theme-thumb-moon" /></span><span className="sr-only">Changer de thème</span></button>
+            <div className="topbar-popover-anchor account-anchor">
+                <button className="account-menu account-trigger" id="accountButton" type="button" aria-expanded={openPanel === 'account'} onClick={() => toggle('account')}><span className="account-avatar">{user ? <UserAvatar user={user} /> : <Icon name="user-round" />}</span><span>Mon compte</span><Icon name="chevron-down" className="account-chevron" /></button>
+                {openPanel === 'account' && <div className="topbar-popover account-panel">{user ? <><div className="popover-user">Connecté en tant que<strong>{user.name}</strong></div><a href={route.buyerDashboard}><Icon name="chart-no-axes-column-increasing" /> Mon espace</a>{user.isCollector && !user.isAdmin && <a href={route.collectorDashboard}><Icon name="leaf" /> Espace collecte</a>}<a href={route.requests}><Icon name="mail" /> Mes demandes</a>{user.isAdmin && <a href={route.admin}><Icon name="chart-no-axes-column-increasing" /> Espace équipe</a>}<form method="POST" action={route.logout}><input type="hidden" name="_token" value={config.csrf} /><button type="submit"><Icon name="log-out" /> Se déconnecter</button></form></> : <><a href={route.login}><Icon name="arrow-right" /> Se connecter</a><a href={route.register}><Icon name="user-round" /> Créer mon compte</a></>}</div>}
+            </div>
+        </div>
+    </header>;
+}
+
+const navItems = [
+    ['home', 'Accueil', 'house', route.home],
+    ['prices', 'Prix du jour', 'chart-no-axes-column-increasing', route.prices],
+    ['markets', 'Marchés', 'store', route.markets],
+    ['products', 'Produits', 'leaf', route.products],
+    ['about', 'À propos', 'info', route.about],
+    ['mobileApp', 'Application mobile', 'smartphone', route.mobileApp],
+];
+
+function Sidebar() {
+    return <aside className="app-sidebar"><a className="sidebar-brand" href={route.home}><span className="brand-leaf has-logo"><img src="/images/logo.png" alt="" /></span><span>Marchés maraîchers<small>Bénin · Information de prix</small></span></a><nav className="sidebar-nav" aria-label="Navigation principale">
+        {navItems.map(([key, label, icon, href]) => <a key={key} className={config.page === key ? 'active' : ''} aria-current={config.page === key ? 'page' : undefined} href={href}><Icon name={icon} />{label}</a>)}
+        {config.user && !config.user.isAdmin && <a className={config.page === 'buyer-dashboard' ? 'active' : ''} aria-current={config.page === 'buyer-dashboard' ? 'page' : undefined} href={route.buyerDashboard}><Icon name="chart-no-axes-column-increasing" />Mon espace</a>}
+        {config.user?.isCollector && !config.user.isAdmin && <a className={config.page === 'collector-dashboard' ? 'active' : ''} aria-current={config.page === 'collector-dashboard' ? 'page' : undefined} href={route.collectorDashboard}><Icon name="leaf" />Espace collecte</a>}
+        {config.user && !config.user.isAdmin && <a className={config.page === 'requests' ? 'active' : ''} aria-current={config.page === 'requests' ? 'page' : undefined} href={route.requests}><Icon name="mail" />Mes demandes</a>}
+        {config.user?.isAdmin && <a className={config.page === 'admin' ? 'active' : ''} aria-current={config.page === 'admin' ? 'page' : undefined} href={route.admin}><Icon name="chart-no-axes-column-increasing" />Espace équipe</a>}
+    </nav><div className="sidebar-motto"><span><Icon name="sprout" /></span><p>Des prix justes<br />pour une agriculture<br />plus forte !</p><i /></div></aside>;
+}
+
+function Footer() {
+    return <>
+        <div className="app-footer"><span><Icon name="leaf" className="footer-icon" />Produits locaux<small>Frais et de saison</small></span><span><Icon name="map-pin" className="footer-icon" />Marchés du Bénin<small>De votre région</small></span><span><Icon name="users-round" className="footer-icon" />Producteurs & commerçants<small>Ensemble pour une meilleure agriculture</small></span><span><Icon name="heart-handshake" className="footer-icon" />Une info utile<small>Pour tous les acteurs du marché</small></span></div>
+        <footer className="site-footer">
+            <div className="site-footer-main">
+                <div className="site-footer-brand"><a href={route.home}><span className="brand-leaf has-logo"><img src="/images/logo.png" alt="" /></span><span>Marchés maraîchers<small>Bénin · Information de prix</small></span></a><p>Des repères fiables pour mieux comprendre les prix et les marchés maraîchers du Bénin.</p></div>
+                <div className="site-footer-column"><h2>Explorer</h2><a href={route.prices}>Prix du jour</a><a href={route.markets}>Marchés</a><a href={route.products}>Produits</a></div>
+                <div className="site-footer-column"><h2>La plateforme</h2><a href={route.about}>À propos</a><a href={route.mobileApp}>Application mobile</a><a href={route.privacy}>Confidentialité</a><a href={route.register}>Créer un compte acheteur</a><a href={route.login}>Se connecter</a></div>
+                <div className="site-footer-contact"><span className="site-footer-kicker">Une question ?</span><h2>Restons en contact</h2><p>Pour demander une mise en relation, choisissez un prix publié et envoyez votre demande à l’équipe.</p><a className="site-footer-contact-link" href={route.prices}>Consulter les prix <Icon name="arrow-right" /></a></div>
+            </div>
+            <div className="site-footer-bottom"><span>© {new Date().getFullYear()} Marchés maraîchers du Bénin</span><span>Des informations pour des échanges plus éclairés.</span></div>
+        </footer>
+    </>;
+}
+
+function ObservationCard({ observation }) {
+    return <article className="price-card"><div className="product-photo-frame price-product-photo"><img src={productImage(observation.product?.name)} alt={observation.product?.name || 'Produit maraîcher'} loading="lazy" /><span className="status-pill">Publié</span></div><h3>{observation.product?.name}</h3><p className="location">{observation.market?.name}{observation.market?.commune ? ` · ${observation.market.commune}` : ''}</p><div className="price-value">{new Intl.NumberFormat('fr-FR').format(observation.price_xof)} <small>FCFA</small></div><p className="unit">par {observation.unit_snapshot}{observation.quality ? ` · ${observation.quality}` : ''}</p>{observation.available_quantity && <p className="unit">Offre déclarée : {new Intl.NumberFormat('fr-FR').format(observation.available_quantity)} {observation.unit_snapshot}</p>}<div className="card-footer"><span><Icon name="calendar-days" /> Collecté le {observation.observed_at}</span><a href={`${route.priceDetailPrefix}/${observation.id}`}>Détails <Icon name="arrow-right" /></a></div></article>;
+}
+
+function EmptyState({ title, text, icon = 'search' }) {
+    return <div className="empty-state directory-empty"><span className="empty-icon"><Icon name={icon} /></span><h3>{title}</h3><p>{text}</p></div>;
+}
+
+const homeHeroSlides = [
+    {
+        src: '/images/home-hero/01-market-seattle.jpg',
+        title: 'Le maraîchage béninois,',
+        highlight: 'mieux informé.',
+        description: 'Des repères fiables pour rapprocher producteurs, commerçants et acheteurs.',
+    },
+    {
+        src: '/images/home-hero/02-market-colourful.jpg',
+        title: 'Des marchés vivants,',
+        highlight: 'des prix plus justes.',
+        description: 'Suivez les prix des produits maraîchers observés sur les marchés du Bénin.',
+    },
+    {
+        src: '/images/home-hero/03-delhi-produce.jpg',
+        title: 'Des produits locaux,',
+        highlight: 'de saison.',
+        description: 'Repérez les cultures suivies et comparez les prix selon les marchés.',
+    },
+    {
+        src: '/images/home-hero/04-vegetable-field.jpg',
+        title: 'Du champ au marché,',
+        highlight: 'chaque récolte compte.',
+        description: 'Les collectes terrain rapprochent producteurs, commerçants et acheteurs.',
+    },
+    {
+        src: '/images/home-hero/05-farmers-baskets.jpg',
+        title: 'Une agriculture forte,',
+        highlight: 'mieux connectée.',
+        description: 'Des informations utiles pour prendre de meilleures décisions au quotidien.',
+    },
+];
+
+function HomePage({ data }) {
+    const [activeSlide, setActiveSlide] = useState(0);
+
+    useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+        const interval = window.setInterval(() => {
+            setActiveSlide((current) => (current + 1) % homeHeroSlides.length);
+        }, 6500);
+        return () => window.clearInterval(interval);
+    }, []);
+
+    const slide = homeHeroSlides[activeSlide];
+
+    return <><section className="market-hero home-hero"><div className="hero-carousel" aria-hidden="true">{homeHeroSlides.map((item, index) => <div key={item.src} className={`hero-background-slide${activeSlide === index ? ' is-active' : ''}`} style={{ backgroundImage: `url("${item.src}")` }} />)}</div><div className="hero-copy" key={activeSlide}><div className="hero-tag"><Icon name="map-pin" /> Plateforme d’information · Bénin</div><h1>{slide.title}<br /><em>{slide.highlight}</em></h1><p>{slide.description}</p><div className="home-actions"><a className="button button-primary" href={route.prices}><Icon name="chart-no-axes-column-increasing" /> Consulter les prix</a><a className="button button-light" href={route.markets}>Explorer les marchés</a></div></div><div className="hero-stat"><span className="stat-orb"><Icon name="chart-no-axes-combined" /></span><span>Relevés publiés</span><strong>{data.publishedCount}</strong><small>observations disponibles</small></div><div className="hero-carousel-indicators" role="group" aria-label="Images de présentation">{homeHeroSlides.map((item, index) => <button key={item.src} type="button" className={activeSlide === index ? 'is-active' : ''} aria-label={`Afficher l’image ${index + 1}: ${item.title} ${item.highlight}`} aria-pressed={activeSlide === index} onClick={() => setActiveSlide(index)} />)}</div></section>
+        <DemoDataNotice /><div className="home-stats">{[[data.marketCount, 'marchés référencés', 'store'], [data.productCount, 'produits suivis', 'leaf'], [data.publishedCount, 'prix validés', 'chart-no-axes-column-increasing']].map(([count, label, icon]) => <article key={label}><span className="filter-orb"><Icon name={icon} /></span><div><strong>{count}</strong><small>{label}</small></div></article>)}</div>
+        <div className="section-heading"><h2><Icon name="sparkles" className="section-icon" /> Derniers prix publiés</h2><a className="text-link" href={route.prices}>Tous les prix <Icon name="arrow-right" /></a></div>
+        {data.observations.length ? <div className="price-grid">{data.observations.map((item) => <ObservationCard key={item.id} observation={item} />)}</div> : <div className="empty-state home-empty"><span className="empty-icon"><Icon name="chart-no-axes-column-increasing" /></span><h3>La collecte commence bientôt</h3><p>Les premiers prix validés apparaîtront ici. En attendant, explorez les marchés et les produits référencés.</p><a className="button button-primary" href={route.markets}>Voir les marchés</a></div>}
+        <section className="home-chapter home-method" aria-labelledby="home-method-title"><div className="chapter-heading"><span className="chapter-eyebrow">Une information construite sur le terrain</span><h2 id="home-method-title">Du marché au repère utile</h2><p>Chaque observation suit un parcours simple avant d’être présentée aux acteurs du maraîchage.</p></div><div className="method-steps"><article className="method-step"><span className="step-number">01</span><span className="step-icon"><Icon name="store" /></span><div><h3>Observer</h3><p>Les prix sont relevés auprès des marchés maraîchers référencés.</p></div></article><article className="method-step"><span className="step-number">02</span><span className="step-icon"><Icon name="shield-check" /></span><div><h3>Vérifier</h3><p>L’équipe examine les informations avant leur publication.</p></div></article><article className="method-step"><span className="step-number">03</span><span className="step-icon"><Icon name="chart-no-axes-column-increasing" /></span><div><h3>Partager</h3><p>Les repères validés sont consultables par produit et par marché.</p></div></article></div></section>
+        <section className="home-chapter home-context" aria-labelledby="home-context-title"><div className="context-copy"><span className="chapter-eyebrow">Lire les prix avec discernement</span><h2 id="home-context-title">Un prix observé donne un repère, pas une promesse.</h2><p>La qualité, le volume et les conditions de vente peuvent faire varier le prix final. Pour comparer, regardez toujours le produit, son unité, le marché et la date du relevé.</p><a className="text-link" href={route.about}>Comprendre notre démarche <Icon name="arrow-right" /></a></div><div className="context-points"><div><span className="context-point-icon"><Icon name="carrot" /></span><span><strong>Le produit</strong><small>Identifier ce qui a été relevé</small></span></div><div><span className="context-point-icon"><Icon name="store" /></span><span><strong>Le marché</strong><small>Situer le relevé</small></span></div><div><span className="context-point-icon"><Icon name="calendar-days" /></span><span><strong>La date et l’unité</strong><small>Lire le prix dans son contexte</small></span></div></div></section>
+        <section className="home-chapter home-explore" aria-labelledby="home-explore-title"><div className="chapter-heading"><span className="chapter-eyebrow">Parcourir la plateforme</span><h2 id="home-explore-title">Choisissez votre point de départ</h2><p>Explorez les informations disponibles et retrouvez facilement les repères qui vous intéressent.</p></div><div className="home-discover"><a href={route.markets}><span className="filter-orb market-orb"><Icon name="map-pin" /></span><span><strong>Marchés du Bénin</strong><small>Repérez les lieux de collecte et de vente</small></span><Icon name="arrow-right" /></a><a href={route.products}><span className="filter-orb"><Icon name="carrot" /></span><span><strong>Produits maraîchers</strong><small>Parcourez les cultures suivies</small></span><Icon name="arrow-right" /></a><a href={route.prices}><span className="filter-orb"><Icon name="chart-no-axes-column-increasing" /></span><span><strong>Prix observés</strong><small>Comparez les relevés publiés</small></span><Icon name="arrow-right" /></a></div></section></>;
+}
+
+/** The original home page (carousel, price cards), kept by request; other public pages use bulletin.jsx. */
+function LegacyHome({ props }) {
+    useEffect(() => {
+        const updateProgress = () => {
+            const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+            document.documentElement.style.setProperty('--page-progress', String(Math.min(1, Math.max(0, progress))));
+        };
+        updateProgress();
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
+        return () => {
+            window.removeEventListener('scroll', updateProgress);
+            window.removeEventListener('resize', updateProgress);
+        };
+    }, []);
+    useEffect(() => {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const revealTargets = document.querySelectorAll('.app-main .section-heading, .app-main .home-stats article, .app-main .home-chapter, .app-main .method-step, .app-main .context-points > div, .app-main .home-discover > a, .app-main .price-card, .app-main .directory-card, .app-main .about-grid article, .app-main .empty-state, .app-main .admin-section, .app-main .request-card');
+        if (!reduceMotion && 'IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -28px 0px' });
+            revealTargets.forEach((element, index) => {
+                element.classList.add('scroll-reveal');
+                element.style.setProperty('--reveal-delay', `${(index % 4) * 65}ms`);
+                observer.observe(element);
+            });
+            const revealPassedSections = () => revealTargets.forEach((element) => {
+                if (element.getBoundingClientRect().top < window.innerHeight + 120) element.classList.add('is-visible');
+            });
+            window.addEventListener('scroll', revealPassedSections, { passive: true });
+            const hero = document.querySelector('.market-hero, .about-hero');
+            let frame = 0;
+            const updateParallax = () => {
+                if (frame) return;
+                frame = window.requestAnimationFrame(() => {
+                    frame = 0;
+                    const bounds = hero?.getBoundingClientRect();
+                    if (hero && bounds && bounds.bottom > 0 && bounds.top < window.innerHeight) {
+                        hero.style.setProperty('--hero-parallax', `${Math.max(-24, Math.min(24, (window.innerHeight - bounds.top) * 0.035 - 12))}px`);
+                    }
+                });
+            };
+            window.addEventListener('scroll', updateParallax, { passive: true });
+            updateParallax();
+            return () => { observer.disconnect(); window.removeEventListener('scroll', updateParallax); window.removeEventListener('scroll', revealPassedSections); if (frame) window.cancelAnimationFrame(frame); };
+        }
+        revealTargets.forEach((element) => element.classList.add('is-visible'));
+        return undefined;
+    }, []);
+    const data = { ...props, observations: (props.observations || []).slice(0, 3) };
+    return <><div className="site-scroll-progress" aria-hidden="true" /><Sidebar /><Topbar /><main className="app-main home-main"><HomePage data={data} /><Footer /></main></>;
+}
+
 /** The admin, buyer and collector consoles; public and auth pages live in bulletin.jsx. */
 function LegacyApp({ page, props }) {
+    if (page === 'home') return <LegacyHome props={props} />;
     if (page === 'admin') return <AdminPage data={props} />;
     if (page === 'buyer-dashboard' || page === 'collector-dashboard') return <DashboardConsole data={props} variant={page === 'buyer-dashboard' ? 'buyer' : 'collector'} />;
     return <p style={{ padding: 24 }}>Page introuvable.</p>;

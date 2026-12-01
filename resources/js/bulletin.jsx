@@ -9,7 +9,8 @@ const numberFormat = new Intl.NumberFormat('fr-FR');
 const number = { format: (value) => numberFormat.format(value).replace(/\u202f/g, '\u00a0') };
 const longDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-export const PUBLIC_PAGES = ['home', 'prices', 'markets', 'products', 'about', 'detail', 'requests'];
+// The home page keeps its original design (marketplace.jsx, LegacyHome).
+export const PUBLIC_PAGES = ['prices', 'markets', 'products', 'about', 'detail', 'requests'];
 
 function Icon({ name }) {
     return <span aria-hidden="true" className="bl-icon bl-mask" style={{ '--icon-url': `url('/icons/${name}.svg')` }} />;

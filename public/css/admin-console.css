@@ -290,3 +290,12 @@ body.market-app:is([data-page="admin"], [data-page="buyer-dashboard"], [data-pag
 .admin-producer-directory .section-heading{margin:0 0 12px}
 .admin-subheading{margin:26px 0 10px!important}
 @media(max-width:1100px){.admin-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Keep desktop admin navigation anchored while the content column scrolls. */
+@media(min-width:761px){
+  body.market-app:is([data-page="admin"],[data-page="buyer-dashboard"],[data-page="collector-dashboard"]) .admin-console:not(.settings-admin-console)>.admin-sidebar{position:fixed;inset:0 auto 0 0;width:clamp(220px,18vw,320px);height:100dvh;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;z-index:20}
+  body.market-app:is([data-page="admin"],[data-page="buyer-dashboard"],[data-page="collector-dashboard"]) .admin-console:not(.settings-admin-console)>.admin-content{grid-column:2;min-width:0}
+}
+@media(min-width:761px) and (max-width:1050px){
+  body.market-app:is([data-page="admin"],[data-page="buyer-dashboard"],[data-page="collector-dashboard"]) .admin-console:not(.settings-admin-console)>.admin-sidebar{width:230px}
+}

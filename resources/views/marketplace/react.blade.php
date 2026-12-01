@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#053c2e">
     <title>{{ $title }} — Marchés maraîchers du Bénin</title>
     <link rel="stylesheet" href="{{ asset('css/marketplace.css') }}?v=react-51">
-    <link rel="stylesheet" href="{{ asset('css/admin-console.css') }}?v=21">
+    <link rel="stylesheet" href="{{ asset('css/admin-console.css') }}?v=22">
     <link rel="stylesheet" href="{{ asset('css/user-console.css') }}?v=1">
     <link rel="stylesheet" href="{{ asset('css/mobile-polish.css') }}?v=20261121-1">
 </head>

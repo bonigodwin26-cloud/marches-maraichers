@@ -139,7 +139,7 @@ Le seeder est non destructif (création ou mise à jour par identifiant stable) 
 
 Une page publique `/application-mobile`, accessible depuis la navigation du site, explique aux utilisateurs comment installer l’application : APK sur Android, TestFlight sur iPhone. Dès qu’une version est publiée, le bouton **Télécharger l’APK** est actif et le fichier est servi par `/application-mobile/telecharger`.
 
-L’application vérifie automatiquement les nouvelles versions au démarrage et au retour au premier plan. Pour publier une version : incrémenter `versionCode` dans `mobile-app/app.json`, reconstruire l’APK avec la même clé de signature, puis exécuter `mobile-app/scripts/publish-android-update.ps1`. La procédure complète, les prérequis Node.js et le dépannage sont dans `mobile-app/MOBILE-UPDATES.md`.
+L’application vérifie automatiquement les nouvelles versions au démarrage et au retour au premier plan. Pour publier une version : incrémenter `versionCode` dans `mobile-app/app.json`, reconstruire l’APK avec la même clé de signature, puis exécuter `php artisan mobile:publish-android`. La procédure complète, les prérequis Node.js et le dépannage sont dans `mobile-app/MOBILE-UPDATES.md`.
 
 ## Points à configurer avant une mise en service
 

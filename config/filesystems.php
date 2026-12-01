@@ -61,6 +61,26 @@ return [
             'report' => false,
         ],
 
+        // Published Android APK and its manifest (android.json). Same switch as "public": on Render
+        // they live in Supabase Storage (media/mobile-updates), otherwise in storage/app/private.
+        'mobile_updates' => env('MEDIA_S3_BUCKET') ? [
+            'driver' => 's3',
+            'key' => env('MEDIA_S3_KEY'),
+            'secret' => env('MEDIA_S3_SECRET'),
+            'region' => env('MEDIA_S3_REGION', 'eu-central-1'),
+            'bucket' => env('MEDIA_S3_BUCKET'),
+            'endpoint' => env('MEDIA_S3_ENDPOINT'),
+            'root' => 'mobile-updates',
+            'use_path_style_endpoint' => true,
+            'throw' => true,
+            'report' => false,
+        ] : [
+            'driver' => 'local',
+            'root' => storage_path('app/private/mobile-updates'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

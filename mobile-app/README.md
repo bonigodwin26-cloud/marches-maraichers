@@ -65,7 +65,7 @@ Le SDK 58 nécessite Node.js 22.13 ou supérieur pour construire l’application
 
 Les utilisateurs trouvent une page publique `/application-mobile` sur le site (lien « Application mobile » dans la navigation). Elle explique l’installation de l’APK sur Android et la distribution TestFlight sur iOS, et propose le téléchargement dès qu’une version est publiée.
 
-L’application vérifie elle-même les nouvelles versions au démarrage et au retour au premier plan. Pour publier une version, augmenter `versionCode` dans `app.json`, reconstruire l’APK avec la même clé de signature, puis lancer le script `scripts/publish-android-update.ps1`. La procédure complète est décrite dans `MOBILE-UPDATES.md`.
+L’application vérifie elle-même les nouvelles versions au démarrage et au retour au premier plan. Pour publier une version, augmenter `versionCode` dans `app.json`, reconstruire l’APK avec la même clé de signature, puis lancer `php artisan mobile:publish-android` depuis la racine du projet. La procédure complète est décrite dans `MOBILE-UPDATES.md`.
 
 ## API Laravel
 

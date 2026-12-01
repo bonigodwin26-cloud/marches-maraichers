@@ -29,7 +29,7 @@ class MobileAppPageTest extends TestCase
 
     public function test_download_returns_503_when_no_release_is_published(): void
     {
-        Storage::fake('local');
+        Storage::fake('mobile_updates');
 
         $this->get(route('mobile.app.download'))->assertStatus(503);
     }
@@ -41,15 +41,34 @@ class MobileAppPageTest extends TestCase
             ->assertJsonStructure(['url']);
     }
 
+    public function test_publish_command_stores_apk_and_refuses_older_codes(): void
+    {
+        Storage::fake('mobile_updates');
+        $apk = tempnam(sys_get_temp_dir(), 'apk').'.apk';
+        file_put_contents($apk, 'apk-factice');
+
+        $this->artisan('mobile:publish-android', ['apk' => $apk, '--code' => 3, '--name' => '1.0.2', '--notes' => 'Nouveautés'])
+            ->assertSuccessful();
+        $this->artisan('mobile:publish-android', ['apk' => $apk, '--code' => 3, '--name' => '1.0.2'])
+            ->assertFailed();
+        @unlink($apk);
+
+        $manifest = json_decode(Storage::disk('mobile_updates')->get('android.json'), true);
+        $this->assertSame(3, $manifest['version_code']);
+        $this->assertSame(hash('sha256', 'apk-factice'), $manifest['sha256']);
+        $this->getJson('/api/mobile/v1/app-update')->assertOk()->assertJsonPath('version_name', '1.0.2');
+        $this->get(route('mobile.app.download'))->assertOk();
+    }
+
     public function test_published_apk_can_be_downloaded_without_login(): void
     {
-        Storage::fake('local');
-        Storage::disk('local')->put('mobile-updates/android.json', json_encode([
+        Storage::fake('mobile_updates');
+        Storage::disk('mobile_updates')->put('android.json', json_encode([
             'version_code' => 3,
             'version_name' => '1.0.2',
             'sha256' => 'empreinte-factice',
         ], JSON_THROW_ON_ERROR));
-        Storage::disk('local')->put('mobile-updates/latest.apk', 'apk-factice');
+        Storage::disk('mobile_updates')->put('latest.apk', 'apk-factice');
 
         $this->get(route('mobile.app'))
             ->assertOk()

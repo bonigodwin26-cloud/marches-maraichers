@@ -3,17 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MobileUpdateController extends Controller
 {
-    private const MANIFEST_PATH = 'mobile-updates/android.json';
+    /** Files on the "mobile_updates" disk (local storage, or Supabase Storage on Render). */
+    public const MANIFEST_PATH = 'android.json';
 
-    private const APK_PATH = 'mobile-updates/latest.apk';
+    public const APK_PATH = 'latest.apk';
 
     public function show(): JsonResponse
     {
@@ -38,16 +40,15 @@ class MobileUpdateController extends Controller
         ]);
     }
 
-    public function download(Request $request): BinaryFileResponse
+    public function download(Request $request): StreamedResponse
     {
         $manifest = $this->manifest();
-        $path = Storage::disk('local')->path(self::APK_PATH);
-        abort_unless(is_file($path), 404, 'Le fichier de mise à jour est introuvable.');
+        abort_unless($this->disk()->exists(self::APK_PATH), 404, 'Le fichier de mise à jour est introuvable.');
 
         $version = preg_replace('/[^0-9.]/', '', (string) $manifest['version_name']) ?: 'latest';
 
-        return response()->download(
-            $path,
+        return $this->disk()->download(
+            self::APK_PATH,
             'Marches-Maraichers-'.$version.'.apk',
             [
                 'Content-Type' => 'application/vnd.android.package-archive',
@@ -56,13 +57,18 @@ class MobileUpdateController extends Controller
         );
     }
 
+    private function disk(): Filesystem
+    {
+        return Storage::disk('mobile_updates');
+    }
+
     /** @return array<string, mixed> */
     private function manifest(): array
     {
-        $storage = Storage::disk('local');
-        abort_unless($storage->exists(self::MANIFEST_PATH), 503, 'Les mises à jour Android ne sont pas configurées.');
+        $disk = $this->disk();
+        abort_unless($disk->exists(self::MANIFEST_PATH), 503, 'Les mises à jour Android ne sont pas configurées.');
 
-        $manifest = json_decode($storage->get(self::MANIFEST_PATH), true);
+        $manifest = json_decode((string) $disk->get(self::MANIFEST_PATH), true);
         abort_unless(
             is_array($manifest)
                 && isset($manifest['version_code'], $manifest['version_name'])

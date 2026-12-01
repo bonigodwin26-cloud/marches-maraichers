@@ -169,7 +169,8 @@ class MarketplaceController extends Controller
     /** Page publique expliquant comment obtenir et mettre à jour l'application mobile. */
     public function mobileApp(): View
     {
-        $raw = Storage::disk('local')->get('mobile-updates/android.json');
+        $updates = Storage::disk('mobile_updates');
+        $raw = $updates->exists('android.json') ? $updates->get('android.json') : null;
         $manifest = is_string($raw) ? json_decode($raw, true) : null;
         $release = null;
 
@@ -185,7 +186,7 @@ class MarketplaceController extends Controller
 
         return view('marketplace.mobile-app', [
             'release' => $release,
-            'apkAvailable' => Storage::disk('local')->exists('mobile-updates/latest.apk'),
+            'apkAvailable' => $updates->exists('latest.apk'),
         ]);
     }
 

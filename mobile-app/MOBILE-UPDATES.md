@@ -33,15 +33,13 @@ Une mise à jour remplace l’application installée : elle doit conserver le m�
    ```sh
    npx eas-cli@latest build --platform android --profile preview
    ```
-4. Publier l’APK sur le serveur Laravel avec le script fourni (PowerShell, depuis la racine du projet) :
+4. Publier l’APK avec la commande Artisan (depuis la racine du projet) :
    ```powershell
-   .\mobile-app\scripts\publish-android-update.ps1 `
-     -ApkPath .\mobile-app\builds\Marches-Maraichers-test-Android-arm64.apk `
-     -VersionCode 3 `
-     -VersionName 1.0.2 `
-     -ReleaseNotes "Corrections et améliorations."
+   php artisan mobile:publish-android .\mobile-app\builds\Marches-Maraichers-1.0.2.apk --code=3 --name=1.0.2 --notes="Corrections et améliorations."
    ```
-   Le script copie l’APK dans `storage/app/private/mobile-updates/latest.apk`, écrit le manifeste `android.json` et calcule l’empreinte SHA-256. Il refuse un code de version inférieur ou égal à celui déjà publié.
+   La commande écrit `latest.apk` et le manifeste `android.json` (avec l’empreinte SHA-256) sur le disque `mobile_updates`, et refuse un code inférieur ou égal à celui déjà publié. Sans `MEDIA_S3_BUCKET`, ce disque est `storage/app/private/mobile-updates` (serveur local). Pour publier sur le site en ligne (Render, dont le disque est effacé à chaque déploiement), lancez-la avec les mêmes variables `MEDIA_S3_*` que Render : les fichiers vont alors dans Supabase Storage (`media/mobile-updates`).
+
+   Sur Windows, Gradle refuse un chemin avec accents (« Marchés maraîchers ») : pour une APK construite en local, montez d’abord le projet sur une lettre de lecteur (`subst M: "<chemin du projet>"`) et lancez `gradlew assembleRelease` depuis `M:\mobile-app\android`.
 5. Vérifier le résultat : `GET /api/mobile/v1/app-update` renvoie la nouvelle version et la page `/application-mobile` affiche « Version publiée : 1.0.2 ». Ouvrir l’application sur un téléphone pour voir la carte de mise à jour.
 
 En cas de problème : une réponse **503** signifie que le manifeste n’est pas publié, une réponse **404** que le fichier APK est absent. Un message Android « application non installée » indique généralement une signature différente de la version installée.

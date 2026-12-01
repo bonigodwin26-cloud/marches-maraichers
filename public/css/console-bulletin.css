@@ -162,3 +162,11 @@ body.market-app[data-theme="dark"] .admin-content > .admin-section {
     background: transparent;
     box-shadow: none;
 }
+
+/* Empty tables: the cell around the "nothing here" card is not a box of its own (it doubled the frame). */
+body.market-app .admin-content tbody tr.admin-empty-row td,
+body.market-app .admin-content tbody tr.admin-empty-row:hover td {
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}

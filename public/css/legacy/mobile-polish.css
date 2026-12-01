@@ -940,3 +940,25 @@ body.market-app .site-footer {
     border-radius: 18px 18px 0 0;
   }
 }
+
+/* Phone menu: six entries in a 3 x 2 grid (5 columns left "Application mobile" alone on a second row), labels readable at 12px. */
+@media (max-width: 760px) {
+  body.market-app[data-page] .app-sidebar .sidebar-nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  body.market-app[data-page] .app-sidebar .sidebar-nav a,
+  body.market-app[data-page] .app-sidebar .sidebar-nav a:is(:hover, :focus-visible) {
+    height: auto;
+    min-height: 40px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+    line-height: 1.15;
+    text-align: left;
+    overflow-wrap: normal;
+  }
+}

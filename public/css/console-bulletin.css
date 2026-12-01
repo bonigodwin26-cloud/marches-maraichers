@@ -115,3 +115,44 @@ body.market-app[data-theme="dark"] .request-status.status-rejected { background:
 /* The sticky sidebar cannot enter its container's bottom padding: without this, a white strip showed under it at the end of long pages. */
 .admin-console { padding-bottom: 0 !important; }
 body.market-app { background: var(--bg) !important; }
+
+/* Let compact admin screens use the full content width instead of clipping wide tables. */
+@media (max-width: 1050px) {
+    body.market-app:is([data-page="admin"], [data-page="buyer-dashboard"], [data-page="collector-dashboard"]) .admin-content {
+        min-width: 0;
+        padding-right: clamp(10px, 1.5vw, 20px);
+        padding-left: clamp(10px, 1.5vw, 20px);
+    }
+    body.market-app:is([data-page="admin"], [data-page="buyer-dashboard"], [data-page="collector-dashboard"]) .admin-content > .admin-section {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+    }
+    body.market-app:is([data-page="admin"], [data-page="buyer-dashboard"], [data-page="collector-dashboard"]) .admin-content .table-wrap {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+    }
+    body.market-app:is([data-page="admin"], [data-page="buyer-dashboard"], [data-page="collector-dashboard"]) .admin-content .table-wrap table {
+        width: 100%;
+        min-width: 100%;
+        max-width: 100%;
+        table-layout: fixed;
+    }
+    body.market-app:is([data-page="admin"], [data-page="buyer-dashboard"], [data-page="collector-dashboard"]) .admin-content .table-wrap th,
+    body.market-app:is([data-page="admin"], [data-page="buyer-dashboard"], [data-page="collector-dashboard"]) .admin-content .table-wrap td {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 560px) {
+    body.market-app:is([data-page="admin"], [data-page="buyer-dashboard"], [data-page="collector-dashboard"]) .admin-content .table-wrap th,
+    body.market-app:is([data-page="admin"], [data-page="buyer-dashboard"], [data-page="collector-dashboard"]) .admin-content .table-wrap td {
+        padding-right: 5px;
+        padding-left: 5px;
+        font-size: 10px;
+    }
+}

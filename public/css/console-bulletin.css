@@ -156,3 +156,9 @@ body.market-app { background: var(--bg) !important; }
         font-size: 10px;
     }
 }
+
+/* Dark theme: a section is not a card. Its content had no inner margin, so a lighter square block made it look cut off; let it blend into the page. */
+body.market-app[data-theme="dark"] .admin-content > .admin-section {
+    background: transparent;
+    box-shadow: none;
+}

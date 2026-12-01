@@ -9,8 +9,8 @@ const numberFormat = new Intl.NumberFormat('fr-FR');
 const number = { format: (value) => numberFormat.format(value).replace(/\u202f/g, '\u00a0') };
 const longDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-// The home page keeps its original design (marketplace.jsx, LegacyHome).
-export const PUBLIC_PAGES = ['prices', 'markets', 'products', 'about', 'detail', 'requests'];
+// The public pages are back to their original design (marketplace.jsx, LegacyPublic); only AuthPage is used here.
+export const PUBLIC_PAGES = [];
 
 function Icon({ name }) {
     return <span aria-hidden="true" className="bl-icon bl-mask" style={{ '--icon-url': `url('/icons/${name}.svg')` }} />;

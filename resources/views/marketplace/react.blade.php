@@ -3,9 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="{{ in_array($page, ['prices', 'markets', 'products', 'about', 'detail', 'requests'], true) ? '#f4f6f0' : '#053c2e' }}">
+    @php($bulletinPage = str_starts_with($page, 'auth-'))
+    @php($legacyPublicPage = in_array($page, ['home', 'prices', 'markets', 'products', 'about', 'detail', 'requests'], true))
+    <meta name="theme-color" content="{{ $bulletinPage ? '#f4f6f0' : '#053c2e' }}">
     <title>{{ $title }} — Marchés maraîchers du Bénin</title>
-    @php($bulletinPage = in_array($page, ['prices', 'markets', 'products', 'about', 'detail', 'requests'], true) || str_starts_with($page, 'auth-'))
     @if($bulletinPage)
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="stylesheet" href="https://fonts.bunny.net/css?family=bricolage-grotesque:600,700,800|public-sans:400,500,600,700&display=swap">
@@ -16,8 +17,8 @@
     <link rel="stylesheet" href="{{ asset('css/marketplace.css') }}?v={{ filemtime(public_path('css/marketplace.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-console.css') }}?v={{ filemtime(public_path('css/admin-console.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/user-console.css') }}?v={{ filemtime(public_path('css/user-console.css')) }}">
-    @if($page === 'home')
-    {{-- The home page keeps its original design: original mobile polish, no bulletin layer. --}}
+    @if($legacyPublicPage)
+    {{-- The public pages keep their original design: original mobile polish, no bulletin layer. --}}
     <link rel="stylesheet" href="{{ asset('css/legacy/mobile-polish.css') }}?v={{ filemtime(public_path('css/legacy/mobile-polish.css')) }}">
     @else
     <link rel="stylesheet" href="{{ asset('css/mobile-polish.css') }}?v={{ filemtime(public_path('css/mobile-polish.css')) }}">

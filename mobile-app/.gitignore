@@ -43,3 +43,7 @@ example
 /android
 
 .env
+
+# EAS local signing (same key as the published APKs)
+/credentials.json
+/credentials/

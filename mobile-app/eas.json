@@ -4,10 +4,12 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://marches-maraichers.onrender.com/api/mobile/v1",
-        "EXPO_PUBLIC_WEB_URL": "https://marches-maraichers.onrender.com"
+        "EXPO_PUBLIC_WEB_URL": "https://marches-maraichers.onrender.com",
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
       },
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "credentialsSource": "local"
       }
     },
     "local": {

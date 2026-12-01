@@ -102,3 +102,12 @@ body.market-app[data-theme="dark"] .admin-bar-track span { background: linear-gr
 body.market-app[data-theme="dark"] .request-status { border: 1px solid transparent; background: #4a3b12; color: #fbecc0; }
 body.market-app[data-theme="dark"] .request-status.status-approved { background: #1e3326; color: #a6dbb6; }
 body.market-app[data-theme="dark"] .request-status.status-rejected { background: #4a2018; color: #f6c3b4; }
+
+/* Products and markets: the record list takes the full width (no hidden forms or duplicate counter beside it). */
+.admin-product-grid,
+.admin-markets-section > .catalog-grid { grid-template-columns: minmax(0, 1fr) !important; }
+
+/* Record rows (products, markets): the name column takes the free space and stays left-aligned. */
+.admin-record-item > div:not(.admin-record-actions) { flex: 1 1 auto; text-align: left; }
+.admin-record-item strong { font-size: 14px; }
+.admin-record-item small { font-size: 12px; }

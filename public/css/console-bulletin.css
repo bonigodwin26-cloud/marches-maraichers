@@ -111,3 +111,7 @@ body.market-app[data-theme="dark"] .request-status.status-rejected { background:
 .admin-record-item > div:not(.admin-record-actions) { flex: 1 1 auto; text-align: left; }
 .admin-record-item strong { font-size: 14px; }
 .admin-record-item small { font-size: 12px; }
+
+/* The sticky sidebar cannot enter its container's bottom padding: without this, a white strip showed under it at the end of long pages. */
+.admin-console { padding-bottom: 0 !important; }
+body.market-app { background: var(--bg) !important; }

@@ -31,5 +31,7 @@
     "Email": "E-mail",
     "The provided credentials do not match our records.": "Ces identifiants ne correspondent à aucun compte.",
     "Your password has been reset.": "Votre mot de passe a été réinitialisé.",
-    "We have emailed your password reset link.": "Un lien de réinitialisation vient de vous être envoyé par e-mail."
+    "We have emailed your password reset link.": "Un lien de réinitialisation vient de vous être envoyé par e-mail.",
+    "Update your name and email address": "Modifiez votre nom, votre adresse e-mail et votre photo.",
+    "Request a secure password reset link by email": "Recevez par e-mail un lien sécurisé pour changer de mot de passe."
 }

@@ -91,3 +91,14 @@ body.market-app[data-theme="dark"] .button-primary { color: #0f1a13; }
 body.market-app * { text-transform: none !important; }
 body.market-app :is(th, .eyebrow, .facts dt, .status-pill, .request-status) { letter-spacing: 0 !important; }
 body.market-app th { font-size: 13px; font-weight: 600; color: var(--muted); }
+
+/* Dark theme: readable chart labels and status pills (they were tuned for the light theme only). */
+body.market-app[data-theme="dark"] .admin-bar-track b { color: #a6dbb6; }
+body.market-app[data-theme="dark"] .admin-bar small { color: #a7b6ac; }
+body.market-app[data-theme="dark"] .admin-bar small.admin-bar-product { color: #e6eee8; }
+body.market-app[data-theme="dark"] .admin-bars-scale { color: #a7b6ac; }
+body.market-app[data-theme="dark"] .admin-bar-track { border-bottom-color: #3d5045; }
+body.market-app[data-theme="dark"] .admin-bar-track span { background: linear-gradient(180deg, #7cc293, #2e6a40); }
+body.market-app[data-theme="dark"] .request-status { border: 1px solid transparent; background: #4a3b12; color: #fbecc0; }
+body.market-app[data-theme="dark"] .request-status.status-approved { background: #1e3326; color: #a6dbb6; }
+body.market-app[data-theme="dark"] .request-status.status-rejected { background: #4a2018; color: #f6c3b4; }

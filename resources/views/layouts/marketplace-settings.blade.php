@@ -17,14 +17,15 @@
                 <a class="admin-side-brand" href="{{ route('admin.index') }}"><span class="admin-brand-mark has-logo"><img src="{{ asset('images/logo.png') }}" alt=""></span><span>Marchés maraîchers<small>Bénin · Administration</small></span></a>
                 <span class="admin-side-caption">MENU PRINCIPAL</span>
                 <nav class="admin-side-nav">
-                    <a class="admin-side-link" href="{{ route('admin.index') }}"><x-ui-icon name="chart-no-axes-column-increasing" />Tableau de bord</a>
-                    <a class="admin-side-link" href="{{ route('admin.index') }}#admin-requests"><x-ui-icon name="store" />Demandes</a>
+                    <a class="admin-side-link" href="{{ route('admin.index') }}"><x-ui-icon name="house" />Tableau de bord</a>
+                    <a class="admin-side-link" href="{{ route('admin.index') }}#admin-requests"><x-ui-icon name="mail" />Demandes</a>
                     <a class="admin-side-link" href="{{ route('admin.index') }}#admin-prices"><x-ui-icon name="chart-no-axes-column-increasing" />Prix du jour</a>
                     <a class="admin-side-link" href="{{ route('admin.index') }}#admin-notifications"><x-ui-icon name="bell" />Notifications</a>
-                    <a class="admin-side-link" href="{{ route('admin.index') }}#admin-products"><x-ui-icon name="leaf" />Produits</a>
-                    <a class="admin-side-link" href="{{ route('admin.index') }}#admin-markets"><x-ui-icon name="store" />Marchés</a>
+                    <a class="admin-side-link" href="{{ route('admin.index') }}#admin-products"><x-ui-icon name="carrot" />Produits</a>
+                    <a class="admin-side-link" href="{{ route('admin.index') }}#admin-markets"><x-ui-icon name="map-pin" />Marchés</a>
                     <a class="admin-side-link" href="{{ route('admin.index') }}#admin-history"><x-ui-icon name="calendar-days" />Historique</a>
                     <a class="admin-side-link" href="{{ route('admin.index') }}#admin-trends"><x-ui-icon name="chart-no-axes-combined" />Tendances</a>
+                    <a class="admin-side-link" href="{{ route('admin.index') }}#admin-collectors"><x-ui-icon name="users-round" />Collecteurs</a>
                     <a class="admin-side-link is-active" href="{{ route('profile.edit') }}"><x-ui-icon name="settings" />Paramètres</a>
                 </nav>
             @elseif (auth()->user()->is_collector)

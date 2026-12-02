@@ -18,7 +18,7 @@
         .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
         a { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; padding: 0 20px; border-radius: 12px; background: #2e6a40; color: #FFFFFF; font-weight: 800; text-decoration: none; }
         a.secondary { background: #e3ede3; color: #2e6a40; border: 1px solid #d9dfd3; }
-        footer { margin-top: 26px; color: #4a5a50; font-size: 11px; }
+        footer { margin-top: 26px; color: #4a5a50; font-size: 12px; }
 
         /* Bulletin des prix: shared type, sentence-case labels, Feuille header. */
         body { font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }

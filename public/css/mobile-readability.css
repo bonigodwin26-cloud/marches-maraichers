@@ -1,0 +1,73 @@
+/*
+ * Phone readability and touch, loaded last on every page (public, consoles, settings).
+ * Found by a 360/390/414px audit: labels from 8 to 11px and controls from 9 to 38px tall.
+ * Floor: 12px for text, 44px for what the thumb has to hit (40px for icon buttons in dense bars).
+ */
+@media (max-width: 760px) {
+    /* Text: nothing under 12px. */
+    body.market-app :is(small, th, dt, footer, .eyebrow, .hero-tag, .badge, .status-pill, .request-status,
+        .chapter-eyebrow, .site-footer-kicker, .product-image-category, .product-category, .admin-trend-rank,
+        .text-link, .demo-data-notice, .demo-data-notice :is(strong, span), .sidebar-brand small,
+        .hero-stat > span, .home-stats small, .home-discover small, .admin-found-count,
+        .settings-appearance-intro p, .admin-bar-track b, .admin-trend-item > b) {
+        font-size: 12px !important;
+        letter-spacing: 0.02em;
+    }
+    body.market-app .home-actions .button { font-size: 14px !important; padding: 12px 16px !important; }
+    body.market-app :is(.price-card, .observation-card) a { font-size: 13px !important; }
+    body.market-app .admin-focus-button,
+    body.market-app .admin-content :is(a, button).button { font-size: 13px !important; }
+    /* Quick actions: three cramped 10px buttons become a readable two-column grid under their title. */
+    body.market-app .admin-quick-actions {
+        display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 13px !important;
+    }
+    body.market-app .admin-quick-actions > :is(span, small) { grid-column: 1 / -1; }
+    body.market-app .admin-quick-actions :is(button, a) {
+        min-height: 44px; justify-content: flex-start; padding: 8px 10px; font-size: 13px !important; text-align: left;
+    }
+    body.market-app .admin-quick-actions .ui-icon { flex: 0 0 16px; width: 16px; height: 16px; }
+
+    body.market-app :is(.section-heading > span, .app-footer span, .card-footer > span, .directory-card-foot > span, .directory-card-foot a) { font-size: 12px !important; }
+    body.market-app.settings-console footer { font-size: 12px !important; }
+    body.market-app :is(.admin-trend-item strong, .admin-activity-item strong, .admin-panel-heading > a, .site-footer-bottom, .site-footer-bottom span) { font-size: 13px !important; }
+    /* Settings drawer links: 10px and 32px tall. */
+    body.market-app .settings-dashboard-sidebar .admin-side-link { min-height: 44px; font-size: 14px !important; }
+
+    /* Touch: fields and buttons at least 44px tall. */
+    body.market-app :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, .button, button.button) { min-height: 44px; }
+    body.market-app .directory-search :is(input, .button) { min-height: 44px; }
+
+    /* Icon buttons in the console bars: 40px, not 30. */
+    body.market-app :is(.admin-tool-button, .admin-user-avatar) { width: 40px !important; height: 40px !important; flex: 0 0 40px; }
+    body.market-app[data-page] .app-topbar .theme-chip { height: 40px !important; }
+    body.market-app .admin-menu-close { width: 44px !important; height: 44px !important; }
+    /* Consent boxes: 13px squares are hard to hit (their label is clickable too). */
+    body.market-app input[type=checkbox] { width: 20px; height: 20px; flex: 0 0 20px; }
+
+    /* Menu buttons: square 44px (the settings one was squeezed to 27x36). */
+    body.market-app :is(.admin-menu-toggle, .settings-menu-toggle) {
+        width: 44px !important; height: 44px !important; flex: 0 0 44px; place-items: center; align-content: center;
+    }
+
+    /* Settings bar: "Retour" was an 24x18 arrow, "Quitter" 33px tall. */
+    body.market-app.settings-console :is(.settings-console-back, .settings-console-logout) {
+        display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+    }
+
+    /* Short text links get a taller hit area without moving the layout. */
+    body.market-app :is(.text-link, .admin-section-head a, .admin-section-head button.text-link) {
+        display: inline-flex; align-items: center; padding-block: 11px; margin-block: -11px;
+    }
+
+    /* Carousel dots stay small but the tap area is 40px around each. */
+    body.market-app .hero-carousel-indicators button { position: relative; }
+    body.market-app .hero-carousel-indicators button::after { content: ""; position: absolute; inset: -16px -8px; }
+
+    /* Settings photo field: the file name was light grey on white. */
+    body.market-app.settings-console input[type=file] { color: var(--ink, #1d2b22); font-size: 13px; }
+}
+
+/* Sign-in pages (bulletin design). */
+@media (max-width: 760px) {
+    body.bl-body :is(.bl-back, .bl-text-button) { display: inline-flex; align-items: center; min-height: 40px; }
+}

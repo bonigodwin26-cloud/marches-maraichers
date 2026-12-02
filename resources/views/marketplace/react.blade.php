@@ -27,6 +27,8 @@
     <link rel="stylesheet" href="{{ asset('css/console-bulletin.css') }}?v={{ filemtime(public_path('css/console-bulletin.css')) }}">
     @endif
     @endif
+    {{-- Phone readability and touch targets, last so it wins on every page. --}}
+    <link rel="stylesheet" href="{{ asset('css/mobile-readability.css') }}?v={{ filemtime(public_path('css/mobile-readability.css')) }}">
 </head>
 <body class="{{ $bulletinPage ? 'bl-body' : 'market-app' }}" data-page="{{ $page }}">
     @if($bulletinPage)<script>if (document.documentElement.dataset.bulletinDark) document.body.dataset.theme = 'dark';</script>@endif

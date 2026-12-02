@@ -16,7 +16,7 @@
         header strong { font-size: 16px; }
         header a { color: #B7E44D; font-size: 13px; font-weight: 800; text-decoration: none; }
         .hero { text-align: center; padding: 52px 0 26px; }
-        .eyebrow { color: #78B82A; font-size: 11px; font-weight: 900; letter-spacing: 2px; margin: 0 0 10px; }
+        .eyebrow { color: #78B82A; font-size: 12px; font-weight: 900; letter-spacing: 2px; margin: 0 0 10px; }
         h1 { margin: 0 auto 12px; max-width: 16ch; font-size: clamp(30px, 6vw, 46px); line-height: 1.12; }
         .hero p { margin: 0 auto; max-width: 56ch; color: #748279; }
         .version { display: inline-block; margin-top: 18px; padding: 7px 14px; border: 1px solid #E2EADD; border-radius: 999px; background: #FFFFFF; color: #064532; font-size: 12px; font-weight: 800; }
@@ -32,7 +32,7 @@
         .hint { margin-top: 14px !important; font-size: 12px !important; }
         .wide { margin-bottom: 36px; }
         .wide h2 { font-size: 22px; }
-        .badge { display: inline-block; margin-bottom: 10px; padding: 6px 10px; border-radius: 8px; background: #FFF8E5; color: #A8751B; font-size: 10px; font-weight: 900; letter-spacing: 1px; }
+        .badge { display: inline-block; margin-bottom: 10px; padding: 6px 10px; border-radius: 8px; background: #FFF8E5; color: #A8751B; font-size: 12px; font-weight: 900; letter-spacing: 1px; }
         footer { padding: 26px 0 40px; border-top: 1px solid #E2EADD; color: #748279; font-size: 12px; text-align: center; }
     </style>
 </head>

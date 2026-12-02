@@ -424,8 +424,18 @@ const navItems = [
     ['mobileApp', 'Application mobile', 'smartphone', route.mobileApp],
 ];
 
+/** Main navigation. On phones the links fold behind a "⋮" button (opened list, Escape or outside tap closes it). */
 function Sidebar() {
-    return <aside className="app-sidebar"><a className="sidebar-brand" href={route.home}><span className="brand-leaf has-logo"><img src="/images/logo.png" alt="" /></span><span>Marchés maraîchers<small>Bénin · Information de prix</small></span></a><nav className="sidebar-nav" aria-label="Navigation principale">
+    const [menuOpen, setMenuOpen] = useState(false);
+    useEffect(() => {
+        if (!menuOpen) return undefined;
+        const onKey = (event) => { if (event.key === 'Escape') setMenuOpen(false); };
+        const onClick = (event) => { if (!event.target.closest('.app-sidebar')) setMenuOpen(false); };
+        document.addEventListener('keydown', onKey);
+        document.addEventListener('click', onClick);
+        return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('click', onClick); };
+    }, [menuOpen]);
+    return <aside className={`app-sidebar${menuOpen ? ' is-menu-open' : ''}`}><div className="sidebar-head"><a className="sidebar-brand" href={route.home}><span className="brand-leaf has-logo"><img src="/images/logo.png" alt="" /></span><span>Marchés maraîchers<small>Bénin · Information de prix</small></span></a><button type="button" className="sidebar-more" aria-label={menuOpen ? 'Fermer le menu des pages' : 'Ouvrir le menu des pages'} aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen((open) => !open)}><span /><span /><span /></button></div><nav id="site-nav" className="sidebar-nav" aria-label="Navigation principale">
         {navItems.map(([key, label, icon, href]) => <a key={key} className={config.page === key ? 'active' : ''} aria-current={config.page === key ? 'page' : undefined} href={href}><Icon name={icon} />{label}</a>)}
         {config.user && !config.user.isAdmin && <a className={config.page === 'buyer-dashboard' ? 'active' : ''} aria-current={config.page === 'buyer-dashboard' ? 'page' : undefined} href={route.buyerDashboard}><Icon name="chart-no-axes-column-increasing" />Mon espace</a>}
         {config.user?.isCollector && !config.user.isAdmin && <a className={config.page === 'collector-dashboard' ? 'active' : ''} aria-current={config.page === 'collector-dashboard' ? 'page' : undefined} href={route.collectorDashboard}><Icon name="leaf" />Espace collecte</a>}

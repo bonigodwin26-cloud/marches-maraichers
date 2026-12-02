@@ -962,3 +962,64 @@ body.market-app .site-footer {
     overflow-wrap: normal;
   }
 }
+
+/* Phone hero (Prix du jour, Marchés, Produits): the photo was only darkened on the left, the text ran to its
+   right edge, the counter floated unframed and a decorative ring crossed the corner. Darken from the bottom,
+   anchor the text there with even margins, frame the counter, drop the ring. */
+@media (max-width: 760px) {
+  body.market-app[data-page] .app-main :is(.page-intro-prices, .page-intro-markets, .page-intro-products) {
+    justify-content: flex-end !important;
+    min-height: 300px !important;
+    padding: 28px 20px 20px !important;
+    border-radius: 20px;
+    background-position: center 35% !important;
+    box-shadow: 0 10px 24px #0b2a1c26;
+  }
+  body.market-app[data-page] .app-main .page-intro-prices { background-image: linear-gradient(180deg, #063d2d1f 0%, #063d2d99 45%, #04291ef2 100%), url('/prices-hero.jpg') !important; }
+  body.market-app[data-page] .app-main .page-intro-markets { background-image: linear-gradient(180deg, #063d2d1f 0%, #063d2d99 45%, #04291ef2 100%), url('/markets-hero.jpg') !important; }
+  body.market-app[data-page] .app-main .page-intro-products { background-image: linear-gradient(180deg, #063d2d1f 0%, #063d2d99 45%, #04291ef2 100%), url('/products-hero.jpg') !important; }
+  body.market-app[data-page] .app-main :is(.page-intro-prices, .page-intro-markets, .page-intro-products)::after { display: none; }
+  body.market-app[data-page] .app-main :is(.page-intro-prices, .page-intro-markets, .page-intro-products) .eyebrow { font-size: 12px; letter-spacing: .08em; }
+  body.market-app[data-page] .app-main :is(.page-intro-prices, .page-intro-markets, .page-intro-products) h1 {
+    margin: 6px 0 8px;
+    font-size: clamp(36px, 10.5vw, 44px);
+    text-wrap: balance;
+  }
+  body.market-app[data-page] .app-main :is(.page-intro-prices, .page-intro-markets, .page-intro-products) p {
+    max-width: 34ch;
+    font-size: 15px;
+    line-height: 1.45;
+    text-wrap: pretty;
+    color: #eef6f1;
+  }
+  body.market-app[data-page] .app-main :is(.page-intro-prices, .page-intro-markets, .page-intro-products) .intro-count {
+    position: static !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 14px;
+    padding: 7px 12px;
+    border: 1px solid #ffffff33;
+    border-radius: 999px;
+    background: #ffffff1f;
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 13px;
+    box-shadow: none;
+  }
+}
+
+/* Phone tool row (search, notifications, theme, account): tall enough for its 40px buttons, and dark in the dark theme (it stayed white). */
+@media (max-width: 760px) {
+  body.market-app[data-page] .app-topbar {
+    height: auto !important;
+    min-height: 56px;
+    padding: 8px 12px !important;
+    background: #f6f9f5;
+  }
+  body.market-app[data-page][data-theme="dark"] .app-topbar {
+    background: #111c17;
+    border-bottom-color: #304139;
+    box-shadow: none;
+  }
+}

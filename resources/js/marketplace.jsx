@@ -383,7 +383,20 @@ function Topbar() {
     useEffect(() => {
         document.body.dataset.theme = theme;
         localStorage.setItem('market-theme', theme);
+        window.dispatchEvent(new CustomEvent('market:theme', { detail: theme }));
     }, [theme]);
+
+    // The phone "⋮" menu (Sidebar) carries the theme switch and the notifications entry.
+    useEffect(() => {
+        const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark');
+        const openNotifications = () => setOpenPanel('notifications');
+        window.addEventListener('market:toggle-theme', toggleTheme);
+        window.addEventListener('market:open-notifications', openNotifications);
+        return () => {
+            window.removeEventListener('market:toggle-theme', toggleTheme);
+            window.removeEventListener('market:open-notifications', openNotifications);
+        };
+    }, []);
 
     useEffect(() => {
         const close = (event) => {
@@ -427,6 +440,12 @@ const navItems = [
 /** Main navigation. On phones the links fold behind a "⋮" button (opened list, Escape or outside tap closes it). */
 function Sidebar() {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [dark, setDark] = useState(() => document.body.dataset.theme === 'dark' || localStorage.getItem('market-theme') === 'dark');
+    useEffect(() => {
+        const onTheme = (event) => setDark(event.detail === 'dark');
+        window.addEventListener('market:theme', onTheme);
+        return () => window.removeEventListener('market:theme', onTheme);
+    }, []);
     useEffect(() => {
         if (!menuOpen) return undefined;
         const onKey = (event) => { if (event.key === 'Escape') setMenuOpen(false); };
@@ -441,6 +460,10 @@ function Sidebar() {
         {config.user?.isCollector && !config.user.isAdmin && <a className={config.page === 'collector-dashboard' ? 'active' : ''} aria-current={config.page === 'collector-dashboard' ? 'page' : undefined} href={route.collectorDashboard}><Icon name="leaf" />Espace collecte</a>}
         {config.user && !config.user.isAdmin && <a className={config.page === 'requests' ? 'active' : ''} aria-current={config.page === 'requests' ? 'page' : undefined} href={route.requests}><Icon name="mail" />Mes demandes</a>}
         {config.user?.isAdmin && <a className={config.page === 'admin' ? 'active' : ''} aria-current={config.page === 'admin' ? 'page' : undefined} href={route.admin}><Icon name="chart-no-axes-column-increasing" />Espace équipe</a>}
+        <div className="sidebar-extra">
+            <button type="button" onClick={(event) => { event.stopPropagation(); setMenuOpen(false); window.dispatchEvent(new Event('market:open-notifications')); }}><Icon name="bell" />Notifications</button>
+            <button type="button" role="switch" aria-checked={dark} onClick={() => window.dispatchEvent(new Event('market:toggle-theme'))}><Icon name="moon" />Mode sombre<span className="sidebar-switch" aria-hidden="true"><i /></span></button>
+        </div>
     </nav><div className="sidebar-motto"><span><Icon name="sprout" /></span><p>Des prix justes<br />pour une agriculture<br />plus forte !</p><i /></div></aside>;
 }
 

@@ -1049,10 +1049,12 @@ body.market-app[data-page] .app-main { overflow-x: clip; }
 /* Phone header: search and profile sit beside the "⋮"; notifications and the dark theme live inside the menu. */
 .sidebar-extra { display: none; }
 @media (max-width: 760px) {
+  /* The header's entry animation moved it while the search/profile bar (fixed) stayed put: keep both still. */
+  body.market-app[data-page] .app-sidebar { animation: none !important; transform: none !important; }
   /* Leave room for search + profile (2 x 44px + gaps) between the brand and the "⋮". */
   body.market-app[data-page] .app-sidebar .sidebar-head .sidebar-brand { margin-right: 104px; }
   body.market-app[data-page] .app-topbar {
-    position: fixed !important; top: 7px !important; right: 52px !important; left: auto !important; bottom: auto !important;
+    position: fixed !important; top: 8px !important; right: 64px !important; left: auto !important; bottom: auto !important;
     z-index: 30 !important; display: flex; align-items: center; gap: 8px;
     width: auto !important; height: 44px !important; min-height: 0 !important; padding: 0 !important;
     border: 0 !important; background: transparent !important; box-shadow: none !important;
@@ -1060,7 +1062,9 @@ body.market-app[data-page] .app-main { overflow-x: clip; }
     backdrop-filter: none !important; -webkit-backdrop-filter: none !important; transform: none !important;
     animation: none !important; /* its entry animation (market-enter) also trapped fixed children */
   }
-  body.market-app[data-page] .app-topbar .topbar-actions { gap: 8px; margin: 0 !important; }
+  /* Even 8px gaps: search | profile | "⋮" (the hidden bell's wrapper stays for its panel, so no gap inside). */
+  body.market-app[data-page] .app-topbar .topbar-actions { gap: 0 !important; margin: 0 !important; }
+  body.market-app[data-page] .app-topbar .topbar-actions > .account-anchor { margin-left: 0 !important; }
   body.market-app[data-page] .app-topbar > *, body.market-app[data-page] .app-topbar .topbar-popover-anchor { margin: 0 !important; }
   body.market-app[data-page] .app-topbar :is(.topbar-notice, .theme-chip) { display: none !important; }
   body.market-app[data-page] .app-topbar :is(.global-search:not(.is-open), .search-toggle, .account-menu) {
@@ -1075,7 +1079,7 @@ body.market-app[data-page] .app-main { overflow-x: clip; }
   body.market-app[data-page] .app-topbar .account-avatar { width: 32px !important; height: 32px !important; background: transparent !important; color: #fff !important; border: 0 !important; }
   /* Open search covers the header row. */
   body.market-app[data-page] .app-topbar .global-search.is-open {
-    position: fixed !important; top: 7px !important; left: 12px !important; right: 12px !important; z-index: 31;
+    position: fixed !important; top: 8px !important; left: 12px !important; right: 12px !important; z-index: 31;
     display: flex; align-items: center; width: auto !important; max-width: none !important; min-width: 0 !important; height: 44px !important;
     border-radius: 12px; background: #fff; box-shadow: 0 10px 30px #02170f40;
   }
@@ -1176,17 +1180,3 @@ html:has(body.market-app[data-page]), body.market-app[data-page] { overscroll-be
   }
 }
 
-/* Phone tool row (search, notifications, theme, account): tall enough for its 40px buttons, and dark in the dark theme (it stayed white). */
-@media (max-width: 760px) {
-  body.market-app[data-page] .app-topbar {
-    height: auto !important;
-    min-height: 56px;
-    padding: 8px 12px !important;
-    background: #f6f9f5;
-  }
-  body.market-app[data-page][data-theme="dark"] .app-topbar {
-    background: #111c17;
-    border-bottom-color: #304139;
-    box-shadow: none;
-  }
-}

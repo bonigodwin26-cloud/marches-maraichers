@@ -3,7 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\ResetPasswordNotification as ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
@@ -36,6 +36,29 @@ class PasswordResetTest extends TestCase
         $this->post(route('password.request'), ['email' => $user->email]);
 
         Notification::assertSentTo($user, ResetPassword::class);
+    }
+
+    public function test_reset_email_and_messages_are_in_french(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create(['name' => 'Awa']);
+
+        $this->post(route('password.request'), ['email' => $user->email])
+            ->assertSessionHas('status', __('passwords.sent'));
+        $this->assertStringStartsWith('Si un compte correspond', __('passwords.sent'));
+
+        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+            $mail = $notification->toMail($user);
+            $this->assertStringStartsWith('Choisir un nouveau mot de passe', $mail->subject);
+            $this->assertSame('Bonjour Awa,', $mail->greeting);
+            $this->assertStringContainsString('/reset-password/'.$notification->token, $mail->actionUrl);
+            $html = (string) $mail->render();
+            $this->assertStringContainsString('copiez et collez ce lien', $html);
+            $this->assertStringNotContainsString('Reset Password', $html);
+
+            return true;
+        });
     }
 
     public function test_reset_password_screen_can_be_rendered(): void

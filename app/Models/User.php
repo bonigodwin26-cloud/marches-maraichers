@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailCode;
 use App\Services\EmailVerificationCode;
 use Database\Factories\UserFactory;
@@ -77,6 +78,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function isAdmin(): bool
     {
         return $this->is_admin;
+    }
+
+    /** Sends the French "mot de passe oublié" e-mail instead of Laravel's English one. */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 
     public function isCollector(): bool

@@ -74,7 +74,8 @@ function AdminPriceBars({ items }) {
     const max = Math.max(...items.map((item) => Number(item.price_xof) || 0), 1);
     return <div className="admin-bars" role="img" aria-label="Derniers prix collectés, du plus ancien au plus récent">
         <div className="admin-bars-scale" aria-hidden="true"><span>{format.format(max)} F</span><span>{format.format(Math.round(max / 2))} F</span><span>0</span></div>
-        <div className="admin-bars-plot">{items.map((item, index) => {
+        {/* On phones the plot scrolls sideways; open it on the most recent prices (right end). */}
+        <div className="admin-bars-plot" ref={(el) => { if (el) el.scrollLeft = el.scrollWidth; }}>{items.map((item, index) => {
             const value = Number(item.price_xof) || 0;
             return <div className="admin-bar" key={`${item.product}-${item.observed_at}-${index}`} title={`${item.product} · ${item.market} · ${format.format(value)} F / ${item.unit_snapshot} · ${item.observed_at}`}>
                 <div className="admin-bar-track"><b>{format.format(value)}</b><span style={{ height: `${Math.max(3, (value / max) * 100)}%` }} /></div>

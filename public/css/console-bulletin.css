@@ -170,3 +170,22 @@ body.market-app .admin-content tbody tr.admin-empty-row:hover td {
     border: 0 !important;
     background: transparent !important;
 }
+
+/* KPI cards: the arrow sits bottom-right in absolute position; keep the note clear of it. */
+.admin-kpi-card small { padding-right: 24px; }
+
+/* Price bars on phones: twelve bars in ~300px left 25px per bar and cut every label ("P…", "1…").
+   Give each bar room for its product and date, and let the plot scroll sideways. */
+@media (max-width: 760px) {
+    .admin-bars-plot {
+        grid-auto-columns: minmax(64px, 1fr);
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        scroll-snap-type: x proximity;
+        scrollbar-width: thin;
+        padding-bottom: 6px;
+    }
+    .admin-bar { scroll-snap-align: end; }
+    .admin-bar small { font-size: 12px; }
+    .admin-bar-track b { writing-mode: horizontal-tb !important; transform: none !important; font-size: 11px !important; }
+}

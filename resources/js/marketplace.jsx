@@ -598,6 +598,11 @@ function RequestsPage({ data }) {
 
 /** The original public pages (sidebar, topbar, cards), kept by request; only the auth pages use bulletin.jsx. */
 function LegacyPublic({ page, props }) {
+    // Opening the site starts at the top of the page, not where the browser last left it.
+    useEffect(() => {
+        if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+        if (!window.location.hash) window.scrollTo(0, 0);
+    }, []);
     useEffect(() => {
         const updateProgress = () => {
             const scrollable = document.documentElement.scrollHeight - window.innerHeight;

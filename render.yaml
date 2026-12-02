@@ -83,9 +83,22 @@ services:
         sync: false
       - key: MAIL_FROM_NAME
         value: Marchés maraîchers Bénin
-      # SMS/WhatsApp stay in the log until Twilio is configured (twilio_sms or twilio_whatsapp).
+      # SMS/WhatsApp: "log" (nothing sent), "twilio_sms" or "twilio_whatsapp", set in the Render dashboard
+      # with the Twilio keys below. Until then, messages only appear in the admin notifications list.
       - key: MARKET_MESSAGE_CHANNEL
-        value: log
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_API_KEY_SID
+        sync: false
+      - key: TWILIO_API_KEY_SECRET
+        sync: false
+      - key: TWILIO_SMS_FROM
+        sync: false
+      - key: TWILIO_WHATSAPP_FROM
+        sync: false
+      - key: TWILIO_WHATSAPP_CONTENT_SID
+        sync: false
       # First admin account, created on the first boot if it does not exist yet.
       - key: MARKET_ADMIN_NAME
         value: Équipe marchés

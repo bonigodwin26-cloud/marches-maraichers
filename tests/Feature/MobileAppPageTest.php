@@ -60,6 +60,22 @@ class MobileAppPageTest extends TestCase
         $this->get(route('mobile.app.download'))->assertOk();
     }
 
+    public function test_publish_command_accepts_an_eas_link_without_a_local_file(): void
+    {
+        Storage::fake('mobile_updates');
+        \Illuminate\Support\Facades\Http::fake([
+            'expo.dev/artifacts/*' => \Illuminate\Support\Facades\Http::response('PK-apk-distante', 200),
+            'example.test/*' => \Illuminate\Support\Facades\Http::response('<html>', 200),
+        ]);
+
+        $this->artisan('mobile:publish-android', ['apk' => 'https://example.test/page', '--code' => 4, '--name' => '1.0.3'])->assertFailed();
+        $this->artisan('mobile:publish-android', ['apk' => 'https://expo.dev/artifacts/eas/x.apk', '--code' => 4, '--name' => '1.0.3'])->assertSuccessful();
+
+        $this->assertSame('PK-apk-distante', Storage::disk('mobile_updates')->get('latest.apk'));
+        $manifest = json_decode(Storage::disk('mobile_updates')->get('android.json'), true);
+        $this->assertSame(hash('sha256', 'PK-apk-distante'), $manifest['sha256']);
+    }
+
     public function test_published_apk_can_be_downloaded_without_login(): void
     {
         Storage::fake('mobile_updates');

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 class PublishAndroidUpdateCommand extends Command
 {
     protected $signature = 'mobile:publish-android
-        {apk : Chemin du fichier APK}
+        {apk : Chemin du fichier APK ou lien https du build EAS}
         {--code= : versionCode Android (strictement supérieur à la version publiée)}
         {--name= : Numéro de version affiché, par exemple 1.0.2}
         {--notes= : Nouveautés de la version}
@@ -27,8 +27,9 @@ class PublishAndroidUpdateCommand extends Command
         $code = (int) $this->option('code');
         $name = (string) $this->option('name');
 
-        if (! is_file($apk) || strtolower(pathinfo($apk, PATHINFO_EXTENSION)) !== 'apk') {
-            $this->error('Le fichier indiqué doit être une APK Android existante.');
+        $remote = (bool) preg_match('#^https://#i', $apk);
+        if (! $remote && (! is_file($apk) || strtolower(pathinfo($apk, PATHINFO_EXTENSION)) !== 'apk')) {
+            $this->error('Indiquez une APK Android existante ou son lien https (build EAS).');
 
             return self::FAILURE;
         }
@@ -49,21 +50,37 @@ class PublishAndroidUpdateCommand extends Command
             }
         }
 
-        $stream = fopen($apk, 'rb');
-        $disk->put(MobileUpdateController::APK_PATH, $stream);
-        if (is_resource($stream)) {
-            fclose($stream);
+        if ($remote) {
+            // EAS artifact link: kept in memory and sent on, nothing written to the local disk.
+            $this->line('Téléchargement de l’APK depuis le lien…');
+            $content = \Illuminate\Support\Facades\Http::timeout(600)->get($apk)->throw()->body();
+            if (! str_starts_with($content, "PK")) {
+                $this->error('Le lien ne renvoie pas une APK.');
+
+                return self::FAILURE;
+            }
+            $disk->put(MobileUpdateController::APK_PATH, $content);
+            $sha256 = hash('sha256', $content);
+            $bytes = strlen($content);
+        } else {
+            $stream = fopen($apk, 'rb');
+            $disk->put(MobileUpdateController::APK_PATH, $stream);
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+            $sha256 = hash_file('sha256', $apk);
+            $bytes = filesize($apk);
         }
 
         $disk->put(MobileUpdateController::MANIFEST_PATH, json_encode([
             'version_code' => $code,
             'version_name' => $name,
             'release_notes' => (string) $this->option('notes'),
-            'sha256' => hash_file('sha256', $apk),
+            'sha256' => $sha256,
             'mandatory' => (bool) $this->option('mandatory'),
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 
-        $this->info("Mise à jour Android publiée : {$name} (code {$code}), ".round(filesize($apk) / 1048576, 1).' Mo.');
+        $this->info("Mise à jour Android publiée : {$name} (code {$code}), ".round($bytes / 1048576, 1).' Mo.');
 
         return self::SUCCESS;
     }

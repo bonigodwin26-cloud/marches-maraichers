@@ -61,6 +61,24 @@ class PasswordResetTest extends TestCase
         });
     }
 
+    public function test_weak_password_gets_readable_french_messages_with_production_rules(): void
+    {
+        \Illuminate\Support\Facades\Http::fake(['api.pwnedpasswords.com/*' => \Illuminate\Support\Facades\Http::response('', 200)]);
+        \Illuminate\Validation\Rules\Password::defaults(fn () => \Illuminate\Validation\Rules\Password::min(12)->mixedCase()->letters()->numbers()->symbols()->uncompromised());
+        $user = User::factory()->create();
+        $token = \Illuminate\Support\Facades\Password::broker()->createToken($user);
+
+        $this->from('/reset-password/'.$token)->post(route('password.update'), [
+            'token' => $token, 'email' => $user->email, 'password' => 'Nouveau2026', 'password_confirmation' => 'Nouveau2026',
+        ])->assertSessionHasErrors(['password' => 'Au moins 12 caractères.']);
+
+        $errors = session('errors')->get('password');
+        $this->assertContains('Au moins un symbole (par exemple ! ? # @ -).', $errors);
+        foreach ($errors as $message) {
+            $this->assertStringNotContainsString('validation.', $message);
+        }
+    }
+
     public function test_reset_password_screen_can_be_rendered(): void
     {
         Notification::fake();

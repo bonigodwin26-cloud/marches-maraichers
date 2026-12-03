@@ -78,6 +78,10 @@ class FortifyServiceProvider extends ServiceProvider
                 'email' => old('email', $request->query('email', '')),
                 'name' => old('name', ''),
                 'token' => $request->route('token'),
+                // Shown under new-password fields: the production rules are stricter than in development.
+                'passwordHint' => app()->isProduction()
+                    ? '12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un symbole (! ? # @ -).'
+                    : '8 caractères minimum.',
             ],
         ]);
     }

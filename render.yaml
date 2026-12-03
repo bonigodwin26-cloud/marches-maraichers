@@ -73,8 +73,10 @@ services:
         value: smtp
       - key: MAIL_HOST
         sync: false
+      # Render's free plan blocks outgoing SMTP on 25, 465 and 587: use port 2525
+      # (Brevo: MAIL_HOST=smtp-relay.brevo.com, MAIL_USERNAME = Brevo SMTP login, MAIL_PASSWORD = SMTP key).
       - key: MAIL_PORT
-        value: "587"
+        value: "2525"
       - key: MAIL_USERNAME
         sync: false
       - key: MAIL_PASSWORD

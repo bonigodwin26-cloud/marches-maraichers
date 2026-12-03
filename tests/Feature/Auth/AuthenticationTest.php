@@ -44,6 +44,9 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertSessionHasErrorsIn('email');
+        // A sentence, not the raw "auth.failed" key.
+        $response->assertSessionHasErrors(['email' => __('auth.failed')]);
+        $this->assertStringStartsWith('Adresse e-mail ou mot de passe incorrect', __('auth.failed'));
 
         $this->assertGuest();
     }

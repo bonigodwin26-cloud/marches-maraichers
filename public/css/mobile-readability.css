@@ -71,3 +71,23 @@
 @media (max-width: 760px) {
     body.bl-body :is(.bl-back, .bl-text-button) { display: inline-flex; align-items: center; min-height: 40px; }
 }
+
+/*
+ * Settings on iPhone Safari: the photo field ("Choisir le fichier aucun fichier sélectionné") does not shrink
+ * below its text there, and its label could not shrink either, so the card, then the whole page, became wider
+ * than the screen ("Quitter" and the fields cut on the right). Let every level shrink; clip as a last resort.
+ */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body.market-app.settings-console .settings-avatar-field label { flex: 1 1 auto; min-width: 0; }
+body.market-app.settings-console .settings-avatar-field input[type=file] { display: block; width: 100%; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+body.market-app.settings-console :is(.settings-console-main, .admin-content, .admin-console, form, section, [data-flux-field], [data-flux-input]) { min-width: 0; }
+body.market-app.settings-console :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { max-width: 100%; }
+@media (max-width: 760px) {
+    html:has(body.market-app.settings-console), body.market-app.settings-console { overflow-x: clip; }
+    body.market-app.settings-console .admin-content { width: 100%; max-width: 100vw; }
+    /* Settings tabs ("Retour à l'administration" was the widest): two shrinkable columns, text may wrap. */
+    body.market-app.settings-console :is(.settings-nav, .settings-dashboard-nav, nav) { min-width: 0; }
+    body.market-app.settings-console :is(.settings-nav, .settings-dashboard-nav, nav) :is(a, button) { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+    body.market-app.settings-console .settings-console-logout { padding-inline: 10px; }
+}
+body.market-app.settings-console :is(.settings-page-layout, .settings-page-nav, .settings-page-nav [data-flux-navlist] > *) { min-width: 0; }

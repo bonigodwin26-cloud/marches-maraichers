@@ -676,3 +676,16 @@ function LegacyApp({ page, props }) {
 }
 
 createRoot(document.getElementById('marketplace-root')).render(<App />);
+
+// On phones the console tables become one card per row (console-bulletin.css): each cell carries its
+// column name in data-label, refreshed whenever React redraws a table.
+function labelConsoleTableCells() {
+    document.querySelectorAll('.admin-content table').forEach((table) => {
+        const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+        table.querySelectorAll('tbody tr').forEach((row) => [...row.children].forEach((cell, index) => {
+            if (!cell.hasAttribute('colspan') && heads[index] && cell.dataset.label !== heads[index]) cell.dataset.label = heads[index];
+        }));
+    });
+}
+labelConsoleTableCells();
+new MutationObserver(labelConsoleTableCells).observe(document.getElementById('marketplace-root'), { childList: true, subtree: true });

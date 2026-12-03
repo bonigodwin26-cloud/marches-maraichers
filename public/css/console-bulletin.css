@@ -189,3 +189,55 @@ body.market-app .admin-content tbody tr.admin-empty-row:hover td {
     .admin-bar small { font-size: 12px; }
     .admin-bar-track b { writing-mode: horizontal-tb !important; transform: none !important; font-size: 11px !important; }
 }
+
+/*
+ * Phones: console tables were squeezed to two columns and admin-console.css hid columns 3-5
+ * (price, date, role, state, the "Réessayer" and role buttons). One card per row instead,
+ * every cell shown with its column name (data-label, set by marketplace.jsx).
+ */
+@media (max-width: 760px) {
+    body.market-app .admin-content .table-wrap { overflow: visible !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+    body.market-app .admin-content .table-wrap table { display: block; width: 100% !important; min-width: 0 !important; max-width: 100% !important; table-layout: auto !important; border: 0 !important; background: transparent !important; }
+    body.market-app .admin-content .table-wrap thead { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    body.market-app .admin-content .table-wrap tbody { display: grid; gap: 10px; }
+    body.market-app .admin-content .table-wrap tbody tr {
+        display: grid; gap: 2px; padding: 12px 14px;
+        border: 1px solid var(--line) !important; border-radius: 14px; background: var(--white, #fff);
+    }
+    body.market-app[data-theme="dark"] .admin-content .table-wrap tbody tr { background: #18231d; }
+    body.market-app .admin-content .table-wrap tbody td,
+    body.market-app .admin-content .table-wrap tbody td:nth-child(n) {
+        display: grid !important; grid-template-columns: minmax(92px, 36%) minmax(0, 1fr); align-items: start; gap: 10px;
+        padding: 6px 0 !important; border: 0 !important; background: transparent !important;
+        font-size: 13px !important; text-align: left !important; white-space: normal !important; overflow-wrap: anywhere;
+    }
+    body.market-app .admin-content .table-wrap tbody td + td { border-top: 1px dashed var(--line) !important; }
+    /* A cell with several lines (price + unit, product + buyer) keeps them all in the value column. */
+    body.market-app .admin-content .table-wrap tbody td[data-label] > * { grid-column: 2; }
+    body.market-app .admin-content .table-wrap tbody td::before {
+        content: attr(data-label); color: var(--muted); font-size: 12px; font-weight: 600; overflow-wrap: normal;
+    }
+    /* "Nothing here" rows and cells without a column name span the card. */
+    body.market-app .admin-content .table-wrap tbody td[colspan],
+    body.market-app .admin-content .table-wrap tbody td:not([data-label]) { display: block !important; }
+    body.market-app .admin-content .table-wrap tbody td[colspan]::before,
+    body.market-app .admin-content .table-wrap tbody td:not([data-label])::before { content: none; }
+    body.market-app .admin-content .table-wrap tbody tr.admin-empty-row { padding: 0; border: 0 !important; background: transparent; }
+    body.market-app .admin-content .table-wrap tbody td > :is(form, .button, button) { justify-self: start; }
+
+    /* Title bar: the search field took the title's room ("Dema-ndes"); it now gets its own line. */
+    body.market-app .admin-titlebar { flex-wrap: wrap; row-gap: 10px; }
+    body.market-app .admin-titlebar .admin-title-heading { flex: 1 1 auto; min-width: 0; }
+    body.market-app .admin-titlebar h1 { overflow-wrap: normal; word-break: normal; hyphens: none; }
+    body.market-app .admin-titlebar .admin-panel-actions { display: contents; }
+    body.market-app .admin-titlebar .admin-search-box { order: 10; flex: 1 0 100%; width: 100% !important; height: 44px !important; }
+    body.market-app .admin-titlebar .admin-search-box input { font-size: 15px !important; }
+    /* Settings bar: back arrow, avatar and "Quitter" were pushed past the right edge. */
+    body.market-app.settings-console .admin-titlebar .admin-panel-actions {
+        display: flex; flex: 1 0 100%; justify-content: flex-end; align-items: center; gap: 8px;
+    }
+
+    /* Products and markets: the Actif/Modifier/Désactiver buttons ran off the card; they go under the name. */
+    body.market-app .admin-record-item { flex-wrap: wrap; row-gap: 10px; }
+    body.market-app .admin-record-item .admin-record-actions { flex: 1 0 100%; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+}

@@ -117,8 +117,8 @@ class MarketAdminController extends Controller
                 'recipient_phone' => $item->recipient_phone, 'channel' => $item->channel, 'status' => $item->status,
                 'has_error' => (bool) $item->error, 'can_retry' => in_array($item->status, ['pending', 'failed', 'not_configured', 'logged'], true),
             ])->values(),
-            'auditLogs' => AuditLog::with('user')->latest()->take(30)->get()->map(fn (AuditLog $item) => [
-                'id' => $item->id, 'action' => $item->action, 'target' => class_basename($item->auditable_type).' #'.$item->auditable_id,
+            'auditLogs' => AuditLog::with(['user', 'auditable'])->latest()->take(30)->get()->map(fn (AuditLog $item) => [
+                'id' => $item->id, 'action' => $item->label(), 'target' => $item->targetLabel(),
                 'user' => $item->user->name ?? 'Système', 'created_at' => $item->created_at?->format('d/m/Y H:i'),
             ])->values(),
             'statusMessage' => session('admin-status'),

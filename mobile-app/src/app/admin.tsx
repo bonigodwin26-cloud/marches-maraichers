@@ -1,10 +1,11 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppHeader, AppIcon, EmptyBlock, ErrorBlock, Eyebrow, Field, LoadingBlock, Notice, PageFrame, PageTitle, PrimaryButton, SectionTitle } from '@/components/common';
+import { AdminCatalogSection, type CatalogKind } from '@/components/admin-catalog';
 import { OptionPicker, SelectField, type PickerOption } from '@/components/option-picker';
+import { SheetFrame } from '@/components/sheet-frame';
 import { colors } from '@/constants/palette';
 import { api, ApiError } from '@/lib/api';
 import { useSession } from '@/lib/session';
@@ -24,6 +25,11 @@ export default function AdminScreen() {
   const [error, setError] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);
   const [reviewing, setReviewing] = useState<AdminPendingRequest | null>(null);
+  // "Ajouter un marché…" shortcuts on the account screen land here with ?open=markets|producers|products|price.
+  const router = useRouter();
+  const { open } = useLocalSearchParams<{ open?: string }>();
+  const catalogForm = open === 'markets' || open === 'producers' || open === 'products' ? (open as CatalogKind) : null;
+  const clearOpen = useCallback(() => router.setParams({ open: undefined }), [router]);
 
   const load = useCallback(async () => {
     if (!token || !user?.is_admin) { setBusy(false); return; }
@@ -44,6 +50,10 @@ export default function AdminScreen() {
   }, [token, user?.is_admin]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+
+  useFocusEffect(useCallback(() => {
+    if (open === 'price') { setSheetOpen(true); clearOpen(); }
+  }, [open, clearOpen]));
 
   const reviewPrice = (item: AdminPendingPrice, decision: 'published' | 'rejected') => {
     const publish = decision === 'published';
@@ -80,7 +90,7 @@ export default function AdminScreen() {
         <AppHeader subtitle="Panel d’administration" />
         <View>
           <Eyebrow>ÉQUIPE TERRAIN · BÉNIN</Eyebrow>
-          <PageTitle title="Accueil admin" subtitle="Saisissez les prix du marché et traitez les demandes en attente." />
+          <PageTitle title="Accueil admin" subtitle="Saisissez les prix, validez les demandes et gérez marchés, producteurs et produits." />
         </View>
         <View style={styles.statsRow}>
           <Stat value={data?.pending_request_count} label="demandes à valider" />
@@ -122,9 +132,10 @@ export default function AdminScreen() {
                 </View>
               );
             })}
-            <Notice>Les exports CSV et la gestion du catalogue restent disponibles sur la version web de l’administration.</Notice>
           </>
         ) : null}
+        <AdminCatalogSection token={token} markets={options.markets} openForm={catalogForm} onFormOpened={clearOpen} onChanged={() => void load()} />
+        <Notice>Les exports CSV et le journal d’activité restent disponibles sur la version web de l’administration.</Notice>
       </PageFrame>
 
       <PriceSheetModal visible={sheetOpen} options={options} token={token} onClose={() => setSheetOpen(false)} onSaved={() => { setSheetOpen(false); void load(); }} />
@@ -139,23 +150,6 @@ function Stat({ value, label }: { value?: number; label: string }) {
       <Text style={styles.statValue}>{value ?? '—'}</Text>
       <Text style={styles.statLabel}>{label}</Text>
     </View>
-  );
-}
-
-function SheetFrame({ visible, title, onClose, children }: React.PropsWithChildren<{ visible: boolean; title: string; onClose: () => void }>) {
-  return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <SafeAreaView edges={['top', 'bottom']} style={styles.modalRoot}>
-        <KeyboardAvoidingView style={styles.modalRoot} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <View style={styles.modalHeader}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Fermer" onPress={onClose} style={styles.closeButton}><AppIcon name="close" size={20} color={colors.forest} /></Pressable>
-            <Text style={styles.modalTitle}>{title}</Text>
-            <View style={styles.closeSpacer} />
-          </View>
-          <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">{children}</ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </Modal>
   );
 }
 
@@ -333,12 +327,6 @@ const styles = StyleSheet.create({
   decisionSecondary: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white },
   decisionSecondaryText: { color: colors.red, fontSize: 14, fontWeight: '800' },
   pressed: { opacity: 0.8 },
-  modalRoot: { flex: 1, backgroundColor: colors.background },
-  modalHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.white },
-  closeButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 18, backgroundColor: colors.pale },
-  modalTitle: { color: colors.ink, fontSize: 16, fontWeight: '900' },
-  closeSpacer: { width: 36 },
-  modalContent: { padding: 16, gap: 16, paddingBottom: 36 },
   form: { gap: 14, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 16, padding: 14 },
   formHint: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   formError: { color: colors.red, fontSize: 14, lineHeight: 20 },

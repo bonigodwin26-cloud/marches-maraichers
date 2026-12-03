@@ -262,7 +262,30 @@ class MobileApiController extends Controller
 
     private function userData(User $user): array
     {
-        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'is_admin' => (bool) $user->is_admin, 'is_collector' => (bool) $user->is_collector];
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'is_admin' => (bool) $user->is_admin,
+            'is_collector' => (bool) $user->is_collector,
+            'avatar_url' => $user->avatar_path ? Storage::disk('public')->url($user->avatar_path) : null,
+            'created_at' => $user->created_at?->toIso8601String(),
+        ];
+    }
+
+    /** Profile photo from the phone (same storage as the web settings page). */
+    public function updateAvatar(Request $request): JsonResponse
+    {
+        $request->validate(['avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096']]);
+        $user = $request->user();
+        $previous = $user->avatar_path;
+        $user->avatar_path = $request->file('avatar')->store('avatars', 'public');
+        $user->save();
+        if ($previous) {
+            Storage::disk('public')->delete($previous);
+        }
+
+        return response()->json(['message' => 'Photo de profil mise à jour.', 'data' => ['user' => $this->userData($user)]]);
     }
 
     public function storeObservation(Request $request): JsonResponse

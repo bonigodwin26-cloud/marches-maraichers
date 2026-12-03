@@ -29,6 +29,7 @@ Route::prefix('mobile/v1')->group(function (): void {
 
     Route::middleware(['auth:sanctum', 'abilities:mobile', 'verified'])->group(function (): void {
         Route::get('/me', [MobileApiController::class, 'me']);
+        Route::post('/me/avatar', [MobileApiController::class, 'updateAvatar'])->middleware('throttle:10,1');
         Route::post('/observations', [MobileApiController::class, 'storeObservation'])->middleware('throttle:30,1');
         Route::post('/logout', [MobileApiController::class, 'logout']);
         Route::get('/requests', [MobileApiController::class, 'contactRequests']);
@@ -41,6 +42,13 @@ Route::prefix('mobile/v1')->group(function (): void {
             Route::post('/prices', [MobileAdminController::class, 'storePrice']);
             Route::patch('/prices/{priceObservation}', [MobileAdminController::class, 'reviewPrice']);
             Route::patch('/requests/{contactRequest}', [MobileAdminController::class, 'reviewRequest']);
+            Route::get('/catalog', [MobileAdminController::class, 'catalog']);
+            Route::post('/markets', [MobileAdminController::class, 'storeMarket']);
+            Route::post('/producers', [MobileAdminController::class, 'storeProducer']);
+            Route::post('/products', [MobileAdminController::class, 'storeProduct']);
+            Route::patch('/{type}/{id}/toggle', [MobileAdminController::class, 'toggle'])->whereIn('type', ['markets', 'producers', 'products'])->whereNumber('id');
+            Route::get('/collectors', [MobileAdminController::class, 'collectors']);
+            Route::patch('/collectors/{user}', [MobileAdminController::class, 'toggleCollector']);
         });
     });
 });

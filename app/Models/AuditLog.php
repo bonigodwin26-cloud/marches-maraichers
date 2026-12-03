@@ -11,11 +11,13 @@ class AuditLog extends Model
     /** Readable labels for the admin audit log (the raw keys such as "collector.role_changed" were shown). */
     public const LABELS = [
         'collector.role_changed' => 'Rôle collecteur modifié',
+        'market.created' => 'Marché ajouté',
         'market.updated' => 'Marché modifié',
         'market.status_changed' => 'Marché activé ou désactivé',
         'producer.created' => 'Producteur ajouté',
         'producer.updated' => 'Producteur modifié',
         'producer.status_changed' => 'Producteur activé ou désactivé',
+        'product.created' => 'Produit ajouté',
         'product.updated' => 'Produit modifié',
         'product.status_changed' => 'Produit activé ou désactivé',
     ];

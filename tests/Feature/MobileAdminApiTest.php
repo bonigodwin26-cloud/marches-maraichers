@@ -9,6 +9,8 @@ use App\Models\Producer;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -128,5 +130,57 @@ class MobileAdminApiTest extends TestCase
             ->assertOk();
 
         $this->assertDatabaseHas('contact_requests', ['id' => $request->id, 'status' => 'approved', 'producer_id' => $producer->id, 'reviewed_by' => $admin->id]);
+    }
+
+    public function test_admin_can_add_markets_producers_and_products_from_the_phone(): void
+    {
+        Storage::fake('public');
+        $this->actingAsAdmin();
+
+        $this->postJson('/api/mobile/v1/admin/markets', ['name' => 'Marché de Glazoué', 'commune' => 'Glazoué'])->assertCreated();
+        $market = Market::where('name', 'Marché de Glazoué')->firstOrFail();
+        $this->post('/api/mobile/v1/admin/products', [
+            'name' => 'Carotte', 'unit' => 'kg', 'image' => UploadedFile::fake()->image('carotte.jpg'),
+        ], ['Accept' => 'application/json'])->assertCreated();
+        $this->postJson('/api/mobile/v1/admin/producers', ['name' => 'Coop Glazoué', 'phone' => '0197', 'market_id' => $market->id])
+            ->assertUnprocessable()->assertJsonValidationErrors('phone');
+        $this->postJson('/api/mobile/v1/admin/producers', ['name' => 'Coop Glazoué', 'phone' => '+22997000001', 'market_id' => $market->id])->assertCreated();
+
+        $this->assertNotNull(Product::where('name', 'Carotte')->value('image_path'));
+        $this->getJson('/api/mobile/v1/admin/catalog')->assertOk()
+            ->assertJsonFragment(['name' => 'Coop Glazoué'])
+            ->assertJsonFragment(['detail' => '1 producteur']);
+
+        $this->patchJson('/api/mobile/v1/admin/markets/'.$market->id.'/toggle')->assertOk()->assertJsonPath('data.is_active', false);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'market.status_changed']);
+    }
+
+    public function test_catalog_endpoints_are_reserved_to_admins(): void
+    {
+        Sanctum::actingAs(User::factory()->create(), ['mobile']);
+
+        $this->postJson('/api/mobile/v1/admin/markets', ['name' => 'X'])->assertForbidden();
+        $this->getJson('/api/mobile/v1/admin/catalog')->assertForbidden();
+    }
+
+    public function test_admin_can_grant_the_collector_role(): void
+    {
+        $this->actingAsAdmin();
+        $user = User::factory()->create();
+
+        $this->getJson('/api/mobile/v1/admin/collectors')->assertOk()->assertJsonFragment(['email' => $user->email]);
+        $this->patchJson('/api/mobile/v1/admin/collectors/'.$user->id)->assertOk()->assertJsonPath('data.is_collector', true);
+    }
+
+    public function test_user_can_change_the_profile_photo_from_the_phone(): void
+    {
+        Storage::fake('public');
+        Sanctum::actingAs($user = User::factory()->create(), ['mobile']);
+
+        $this->post('/api/mobile/v1/me/avatar', ['avatar' => UploadedFile::fake()->image('moi.jpg')], ['Accept' => 'application/json'])
+            ->assertOk()->assertJsonPath('data.user.name', $user->name);
+
+        $this->assertNotNull($user->fresh()->avatar_path);
+        $this->getJson('/api/mobile/v1/me')->assertJsonPath('data.user.avatar_url', fn ($url) => is_string($url) && $url !== '');
     }
 }

@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '@/constants/palette';
 
-export type IconName = 'leaf' | 'home' | 'prices' | 'markets' | 'messages' | 'account' | 'search' | 'bell' | 'location' | 'calendar' | 'info' | 'arrow' | 'back' | 'phone' | 'check' | 'filter' | 'close' | 'refresh' | 'mail' | 'lock' | 'send' | 'clock';
+export type IconName = 'leaf' | 'home' | 'prices' | 'markets' | 'messages' | 'account' | 'search' | 'bell' | 'location' | 'calendar' | 'info' | 'arrow' | 'back' | 'phone' | 'check' | 'filter' | 'close' | 'refresh' | 'mail' | 'lock' | 'send' | 'clock' | 'camera' | 'shield' | 'plus' | 'person' | 'box' | 'logout' | 'edit';
 
 const symbols = {
   leaf: { ios: 'leaf.fill', android: 'eco', web: 'eco' },
@@ -30,6 +30,13 @@ const symbols = {
   lock: { ios: 'lock.fill', android: 'lock', web: 'lock' },
   send: { ios: 'paperplane.fill', android: 'send', web: 'send' },
   clock: { ios: 'clock.fill', android: 'schedule', web: 'schedule' },
+  camera: { ios: 'camera.fill', android: 'photo_camera', web: 'photo_camera' },
+  shield: { ios: 'checkmark.shield.fill', android: 'admin_panel_settings', web: 'admin_panel_settings' },
+  plus: { ios: 'plus', android: 'add', web: 'add' },
+  person: { ios: 'person.2.fill', android: 'group', web: 'group' },
+  box: { ios: 'shippingbox.fill', android: 'inventory_2', web: 'inventory_2' },
+  logout: { ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' },
+  edit: { ios: 'pencil', android: 'edit', web: 'edit' },
 } as const;
 
 export function AppIcon({ name, size = 20, color = colors.forest }: { name: IconName; size?: number; color?: string }) {

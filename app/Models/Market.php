@@ -32,4 +32,10 @@ class Market extends Model
     {
         return $this->hasMany(PriceObservation::class);
     }
+
+    /** @return HasMany<Producer, $this> */
+    public function producers(): HasMany
+    {
+        return $this->hasMany(Producer::class);
+    }
 }

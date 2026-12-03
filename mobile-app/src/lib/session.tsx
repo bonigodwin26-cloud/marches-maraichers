@@ -36,6 +36,7 @@ interface SessionContextValue {
   resendCode: () => Promise<string>;
   cancelVerification: () => Promise<void>;
   signOut: () => Promise<void>;
+  updateUser: (user: SessionUser) => Promise<void>;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -221,9 +222,14 @@ export function SessionProvider({ children }: React.PropsWithChildren) {
     setUser(null);
   }, [token]);
 
+  const updateUser = useCallback(async (next: SessionUser) => {
+    setUser(next);
+    await writeValue(USER_KEY, JSON.stringify(next));
+  }, []);
+
   const value = useMemo(() => ({
-    token, user, ready, pendingVerification, signIn, signUp, verifyCode, resendCode, cancelVerification, signOut,
-  }), [token, user, ready, pendingVerification, signIn, signUp, verifyCode, resendCode, cancelVerification, signOut]);
+    token, user, ready, pendingVerification, signIn, signUp, verifyCode, resendCode, cancelVerification, signOut, updateUser,
+  }), [token, user, ready, pendingVerification, signIn, signUp, verifyCode, resendCode, cancelVerification, signOut, updateUser]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

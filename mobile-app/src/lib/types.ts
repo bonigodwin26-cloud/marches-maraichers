@@ -62,6 +62,30 @@ export interface SessionUser {
   email: string;
   is_admin?: boolean;
   is_collector?: boolean;
+  avatar_url?: string | null;
+  created_at?: string | null;
+}
+
+export interface CatalogItem {
+  id: number;
+  name: string;
+  subtitle?: string | null;
+  detail?: string | null;
+  is_active: boolean;
+  image_url?: string | null;
+}
+
+export interface AdminCatalog {
+  markets: CatalogItem[];
+  producers: CatalogItem[];
+  products: CatalogItem[];
+}
+
+export interface AdminCollector {
+  id: number;
+  name: string;
+  email: string;
+  is_collector: boolean;
 }
 
 export interface AdminPendingRequest {

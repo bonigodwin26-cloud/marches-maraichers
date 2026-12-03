@@ -227,7 +227,9 @@ body.market-app .admin-content tbody tr.admin-empty-row:hover td {
 
     /* Title bar: the search field took the title's room ("Dema-ndes"); it now gets its own line. */
     body.market-app .admin-titlebar { flex-wrap: wrap; row-gap: 10px; }
-    body.market-app .admin-titlebar .admin-title-heading { flex: 1 1 auto; min-width: 0; }
+    /* The title shrinks and wraps; the bell and avatar stay on its line (a long title pushed the avatar down). */
+    body.market-app .admin-titlebar .admin-title-heading { flex: 1 1 0; min-width: 0; }
+    body.market-app .admin-titlebar :is(.admin-header-popover-anchor, .admin-tool-button, .admin-user-avatar) { flex: 0 0 auto; }
     body.market-app .admin-titlebar h1 { overflow-wrap: normal; word-break: normal; hyphens: none; }
     body.market-app .admin-titlebar .admin-panel-actions { display: contents; }
     body.market-app .admin-titlebar .admin-search-box { order: 10; flex: 1 0 100%; width: 100% !important; height: 44px !important; }
@@ -240,4 +242,9 @@ body.market-app .admin-content tbody tr.admin-empty-row:hover td {
     /* Products and markets: the Actif/Modifier/Désactiver buttons ran off the card; they go under the name. */
     body.market-app .admin-record-item { flex-wrap: wrap; row-gap: 10px; }
     body.market-app .admin-record-item .admin-record-actions { flex: 1 0 100%; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+}
+
+/* Closed phone menu: it waits just off the left edge, but its 40px shadow still darkened that edge of every screen. */
+@media (max-width: 900px) {
+    body.market-app .admin-sidebar:not(.is-open) { box-shadow: none !important; }
 }

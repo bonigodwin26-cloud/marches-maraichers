@@ -55,7 +55,22 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::loginView(fn (Request $request) => $this->authPage($request, 'auth-login', 'Connexion'));
         /* @chisel-email-verification */
-        Fortify::verifyEmailView(fn (Request $request) => $this->authPage($request, 'auth-verify', 'Vérification de votre adresse'));
+        Fortify::verifyEmailView(function (Request $request) {
+            // No valid code yet (never delivered, e.g. created while e-mail was down, or expired): send one now,
+            // instead of waiting for the person to find "Renvoyer le code".
+            $user = $request->user();
+            if ($user && ! $user->hasVerifiedEmail() && ! $user->email_verification_code_expires_at?->isFuture()) {
+                try {
+                    $user->sendEmailVerificationNotification();
+                    session()->flash('status', 'verification-code-sent');
+                } catch (\Throwable $exception) {
+                    report($exception);
+                    session()->flash('status', 'L’envoi du code a échoué. Réessayez dans un instant avec « Renvoyer le code ».');
+                }
+            }
+
+            return $this->authPage($request, 'auth-verify', 'Vérification de votre adresse');
+        });
         /* @end-chisel-email-verification */
         /* @chisel-2fa */
         Fortify::twoFactorChallengeView(fn (Request $request) => $this->authPage($request, 'auth-two-factor', 'Vérification en deux étapes'));

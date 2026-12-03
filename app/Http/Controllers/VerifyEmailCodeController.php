@@ -40,7 +40,13 @@ class VerifyEmailCodeController extends Controller
             return redirect()->route('dashboard', ['verified' => 1]);
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        try {
+            $request->user()->sendEmailVerificationNotification();
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return back()->with('status', 'L’envoi du code a échoué. Réessayez dans un instant.');
+        }
 
         return back()->with('status', 'verification-code-sent');
     }

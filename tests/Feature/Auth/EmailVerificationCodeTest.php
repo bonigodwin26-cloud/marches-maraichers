@@ -34,6 +34,20 @@ class EmailVerificationCodeTest extends TestCase
         );
     }
 
+    public function test_verification_page_sends_a_code_when_none_is_valid(): void
+    {
+        Notification::fake();
+        $user = User::factory()->unverified()->create();
+
+        // Account created while e-mail was down: no code was ever delivered.
+        $this->actingAs($user)->get(route('verification.notice'))->assertOk()->assertSessionHas('status', 'verification-code-sent');
+        Notification::assertSentToTimes($user, VerifyEmailCode::class, 1);
+
+        // A valid code exists now: reloading the page does not send another one.
+        $this->actingAs($user->fresh())->get(route('verification.notice'))->assertOk();
+        Notification::assertSentToTimes($user, VerifyEmailCode::class, 1);
+    }
+
     public function test_a_valid_code_verifies_the_email_address(): void
     {
         Event::fake([Verified::class]);

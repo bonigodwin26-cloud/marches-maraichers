@@ -48,12 +48,12 @@ class SecurityTest extends TestCase
         $response->assertOk();
 
         /* @chisel-passkeys */
-        $response->assertSee('Passkeys');
-        $response->assertSee('No passkeys yet');
+        $response->assertSee(__('Passkeys'));
+        $response->assertSee(__('No passkeys yet'));
         /* @end-chisel-passkeys */
         /* @chisel-2fa */
-        $response->assertSee('Two-factor authentication');
-        $response->assertSee('Enable 2FA');
+        $response->assertSee(__('Two-factor authentication'));
+        $response->assertSee(__('Enable 2FA'));
         /* @end-chisel-2fa */
     }
 
@@ -82,10 +82,11 @@ class SecurityTest extends TestCase
             ->get(route('security.edit'))
             ->assertOk()
             ->assertSee('Mot de passe')
-            ->assertSee('Envoyer le lien de réinitialisation')
-            ->assertDontSee('Manage your passkeys for passwordless sign-in')
-            ->assertDontSee('Add a passkey to sign in without a password')
-            ->assertDontSee('Two-factor authentication');
+            ->assertSee('Changer le mot de passe')
+            ->assertSee('Envoyer le lien par e-mail')
+            ->assertDontSee(__('Manage your passkeys for passwordless sign-in'))
+            ->assertDontSee(__('Add a passkey to sign in without a password'))
+            ->assertDontSee(__('Two-factor authentication'));
     }
 
     public function test_two_factor_authentication_disabled_when_confirmation_abandoned_between_requests(): void
@@ -138,6 +139,38 @@ class SecurityTest extends TestCase
             ->assertOk()
             ->assertSee('action="'.route('password.email').'"', false)
             ->assertSee($user->email);
+    }
+
+    public function test_password_can_be_changed_from_the_settings(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()])
+            ->get(route('security.edit'))->assertOk()->assertSee('Changer le mot de passe');
+
+        Livewire::actingAs($user)->test('pages::settings.security')
+            ->set('current_password', 'password')
+            ->set('password', 'Nouveau-mot2026!')
+            ->set('password_confirmation', 'Nouveau-mot2026!')
+            ->call('updatePassword')
+            ->assertHasNoErrors()
+            ->assertSet('password', '');
+
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Nouveau-mot2026!', $user->fresh()->password));
+    }
+
+    public function test_password_change_requires_the_current_password_and_a_matching_confirmation(): void
+    {
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)->test('pages::settings.security')
+            ->set('current_password', 'mauvais')
+            ->set('password', 'Nouveau-mot2026!')
+            ->set('password_confirmation', 'Autre-mot2026!')
+            ->call('updatePassword')
+            ->assertHasErrors(['current_password', 'password']);
+
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('password', $user->fresh()->password));
     }
 
     public function test_password_reset_link_can_be_requested(): void

@@ -1,5 +1,7 @@
 <?php
 
+use App\Concerns\PasswordValidationRules;
+use Flux\Flux;
 use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
@@ -15,6 +17,38 @@ use Livewire\Attributes\On;
 /* @end-chisel-2fa */
 
 new #[Layout('layouts.marketplace-settings')] #[Title('Security settings')] class extends Component {
+    use PasswordValidationRules;
+
+    public string $current_password = '';
+
+    public string $password = '';
+
+    public string $password_confirmation = '';
+
+    /**
+     * Change the password from the settings: current password, then the new one twice (same rules as sign-up).
+     */
+    public function updatePassword(): void
+    {
+        $validated = $this->validate([
+            'current_password' => $this->currentPasswordRules(),
+            'password' => $this->passwordRules(),
+        ]);
+
+        auth()->user()->forceFill(['password' => $validated['password']])->save();
+
+        $this->reset('current_password', 'password', 'password_confirmation');
+
+        Flux::toast(variant: 'success', text: 'Votre mot de passe a été modifié.');
+    }
+
+    public function passwordHint(): string
+    {
+        return app()->isProduction()
+            ? '12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un symbole (! ? # @ -).'
+            : '8 caractères minimum.';
+    }
+
     /* @chisel-2fa */
     public bool $canManageTwoFactor;
 
@@ -151,7 +185,7 @@ new #[Layout('layouts.marketplace-settings')] #[Title('Security settings')] clas
 <section class="w-full">
     <flux:heading level="2" class="sr-only">{{ __('Security settings') }}</flux:heading>
 
-    <x-pages::settings.layout :heading="__('Password')" :subheading="__('Request a secure password reset link by email')">
+    <x-pages::settings.layout heading="Mot de passe" subheading="Changez le mot de passe de votre compte">
         @if (auth()->user()->is_admin && auth()->user()->two_factor_confirmed_at)
             <div class="settings-security-card" role="status" style="margin-bottom: 1.5rem;">
                 <p>La double authentification est active sur votre compte admin.</p>
@@ -162,17 +196,27 @@ new #[Layout('layouts.marketplace-settings')] #[Title('Security settings')] clas
         @if (auth()->user()->is_admin && ! auth()->user()->two_factor_confirmed_at)
             <div class="settings-security-card" role="status" style="border-left: 4px solid #16a34a; margin-bottom: 1.5rem;">
                 <p><strong>Étape obligatoire pour accéder à l’administration</strong></p>
-                <p>Pour la sécurité des données de marché, la double authentification doit être activée sur votre compte admin. Cliquez sur « Enable 2FA » ci-dessous, scannez le QR code avec une application d’authentification (Google Authenticator, Authy…), puis saisissez le code à 6 chiffres. Vous serez redirigé automatiquement vers le tableau de bord admin.</p>
+                <p>Pour la sécurité des données de marché, la double authentification doit être activée sur votre compte admin. Cliquez sur « Activer la vérification en deux étapes » ci-dessous, scannez le QR code avec une application d’authentification (Google Authenticator, Authy…), puis saisissez le code à 6 chiffres. Vous serez redirigé automatiquement vers le tableau de bord admin.</p>
             </div>
         @endif
 
+        <form wire:submit="updatePassword" class="my-6 w-full space-y-6" data-test="update-password-form">
+            <flux:input wire:model="current_password" label="Mot de passe actuel" type="password" required autocomplete="current-password" viewable />
+            <div class="space-y-2">
+                <flux:input wire:model="password" label="Nouveau mot de passe" type="password" required autocomplete="new-password" viewable />
+                <flux:text class="text-sm">{{ $this->passwordHint() }}</flux:text>
+            </div>
+            <flux:input wire:model="password_confirmation" label="Confirmer le nouveau mot de passe" type="password" required autocomplete="new-password" viewable />
+            <flux:button variant="primary" type="submit" data-test="update-password-button">Changer le mot de passe</flux:button>
+        </form>
+
         <div class="settings-security-card">
-            <p>Pour protéger votre compte administrateur, le nouveau mot de passe est défini uniquement depuis un lien temporaire envoyé à votre adresse email.</p>
+            <p>Mot de passe actuel oublié ? Recevez un lien pour en choisir un nouveau à l’adresse :</p>
             <strong>{{ auth()->user()->email }}</strong>
             <form method="POST" action="{{ route('password.email') }}">
                 @csrf
                 <input type="hidden" name="email" value="{{ auth()->user()->email }}">
-                <flux:button variant="primary" type="submit">{{ __('Envoyer le lien de réinitialisation') }}</flux:button>
+                <flux:button type="submit">Envoyer le lien par e-mail</flux:button>
             </form>
         </div>
 

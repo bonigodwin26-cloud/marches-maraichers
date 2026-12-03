@@ -61,6 +61,17 @@ class PasswordResetTest extends TestCase
         });
     }
 
+    public function test_unknown_address_looks_like_a_successful_request(): void
+    {
+        Notification::fake();
+
+        $this->post(route('password.email'), ['email' => 'personne@example.test'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', __('passwords.sent'));
+
+        Notification::assertNothingSent();
+    }
+
     public function test_weak_password_gets_readable_french_messages_with_production_rules(): void
     {
         \Illuminate\Support\Facades\Http::fake(['api.pwnedpasswords.com/*' => \Illuminate\Support\Facades\Http::response('', 200)]);

@@ -91,3 +91,13 @@ body.market-app.settings-console :is(input:not([type=checkbox]):not([type=radio]
     body.market-app.settings-console .settings-console-logout { padding-inline: 10px; }
 }
 body.market-app.settings-console :is(.settings-page-layout, .settings-page-nav, .settings-page-nav [data-flux-navlist] > *) { min-width: 0; }
+
+/* Settings bar on phones: title, back arrow, avatar and "Quitter" were a few pixels too wide on iPhone,
+   so "Quitter" was clipped. The arrow duplicates the "Retour à …" tab just below: hide it, tighten the rest. */
+@media (max-width: 760px) {
+    body.market-app.settings-console .settings-titlebar .settings-console-back { display: none !important; }
+    body.market-app.settings-console .settings-titlebar .admin-panel-actions { gap: 8px !important; }
+    body.market-app.settings-console .settings-titlebar .settings-console-avatar { width: 36px !important; height: 36px !important; flex: 0 0 36px !important; }
+    body.market-app.settings-console .settings-titlebar .settings-console-logout { min-width: 0 !important; min-height: 40px; padding: 0 10px !important; }
+    body.market-app.settings-console .settings-titlebar .admin-title-heading { gap: 10px; }
+}

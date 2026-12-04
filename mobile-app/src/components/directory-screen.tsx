@@ -41,8 +41,9 @@ export function DirectoryScreen({ kind }: { kind: DirectoryKind }) {
         <PageTitle title={isMarket ? 'Les marchés' : 'Les produits'} subtitle={isMarket ? 'Retrouvez les marchés maraîchers référencés et les relevés publiés.' : 'Parcourez les produits suivis par les équipes de collecte.'} />
       </View>
       <View style={styles.searchPanel}>
-        <View style={styles.searchInputRow}><AppIcon name="search" size={19} color={colors.forest} /><TextInput value={query} onChangeText={setQuery} onSubmitEditing={() => setSubmittedQuery(query.trim())} returnKeyType="search" placeholder={isMarket ? 'Rechercher un marché, une commune…' : 'Rechercher un produit…'} placeholderTextColor="#8A978E" style={styles.searchInput} /></View>
-        <Pressable accessibilityRole="button" onPress={() => setSubmittedQuery(query.trim())} style={({ pressed }) => [styles.searchButton, pressed && styles.pressed]}><Text style={styles.searchButtonText}>Rechercher</Text></Pressable>
+        <AppIcon name="search" size={18} color={colors.muted} />
+        <TextInput value={query} onChangeText={setQuery} onSubmitEditing={() => setSubmittedQuery(query.trim())} returnKeyType="search" placeholder={isMarket ? 'Rechercher un marché, une commune' : 'Rechercher un produit'} placeholderTextColor="#8A978E" style={styles.searchInput} maxFontSizeMultiplier={1.3} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Rechercher" onPress={() => setSubmittedQuery(query.trim())} hitSlop={4} style={({ pressed }) => [styles.searchButton, pressed && styles.pressed]}><AppIcon name="arrow" size={18} color={colors.white} /></Pressable>
       </View>
       {error ? <ErrorBlock message={error} onRetry={load} /> : null}
       {busy && items.length === 0 ? <LoadingBlock label={isMarket ? 'Chargement des marchés…' : 'Chargement des produits…'} /> : null}
@@ -84,11 +85,9 @@ function ProductCard({ item }: { item: Product }) {
 }
 
 const styles = StyleSheet.create({
-  searchPanel: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 17, padding: 11, gap: 9 },
-  searchInputRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10 },
-  searchInput: { flex: 1, color: colors.ink, fontSize: 15, minWidth: 0 },
-  searchButton: { minHeight: 43, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.forest },
-  searchButtonText: { color: colors.white, fontSize: 15, fontWeight: '800' },
+  searchPanel: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 6, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 26 },
+  searchInput: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 15, paddingVertical: 10 },
+  searchButton: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.forest },
   results: { gap: 10 },
   resultHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
   resultTitle: { color: colors.ink, fontSize: 18, fontWeight: '900' },

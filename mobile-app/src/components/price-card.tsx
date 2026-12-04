@@ -51,8 +51,8 @@ export function PriceCard({ item, onPress }: { item: PriceObservation; onPress?:
         <Text style={styles.date}>{formatDate(item.observed_at)}</Text>
       </View>
       <View style={styles.priceColumn}>
-        <Text style={styles.price}>{formatPrice(item.price_xof)}</Text>
-        <Text style={styles.unit}>par {item.unit_snapshot}</Text>
+        <Text style={styles.price} numberOfLines={1} maxFontSizeMultiplier={1.3}>{formatPrice(item.price_xof)}</Text>
+        <Text style={styles.unit} numberOfLines={2} maxFontSizeMultiplier={1.3}>par {item.unit_snapshot}</Text>
         {onPress ? <AppIcon name="arrow" size={15} color={colors.forest} /> : null}
       </View>
     </View>
@@ -72,8 +72,8 @@ const styles = StyleSheet.create({
   marketName: { color: colors.muted, fontSize: 13, flexShrink: 1 },
   offer: { color: colors.forest, fontSize: 13, fontWeight: '700' },
   date: { color: colors.muted, fontSize: 12 },
-  priceColumn: { alignItems: 'flex-end', gap: 3, maxWidth: 118 },
+  priceColumn: { flexShrink: 0, alignItems: 'flex-end', gap: 3, maxWidth: '42%' },
   price: { color: colors.forest, fontSize: 15, fontWeight: '900', textAlign: 'right' },
-  unit: { color: colors.muted, fontSize: 12 },
+  unit: { color: colors.muted, fontSize: 12, textAlign: 'right' },
   pressed: { opacity: 0.78 },
 });

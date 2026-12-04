@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '@/constants/palette';
 
-export type IconName = 'leaf' | 'home' | 'prices' | 'markets' | 'messages' | 'account' | 'search' | 'bell' | 'location' | 'calendar' | 'info' | 'arrow' | 'back' | 'phone' | 'check' | 'filter' | 'close' | 'refresh' | 'mail' | 'lock' | 'send' | 'clock' | 'camera' | 'shield' | 'plus' | 'person' | 'box' | 'logout' | 'edit';
+export type IconName = 'leaf' | 'home' | 'prices' | 'markets' | 'messages' | 'account' | 'search' | 'bell' | 'location' | 'calendar' | 'info' | 'arrow' | 'back' | 'phone' | 'check' | 'filter' | 'close' | 'refresh' | 'mail' | 'lock' | 'send' | 'clock' | 'camera' | 'shield' | 'plus' | 'person' | 'box' | 'logout' | 'edit' | 'chevron';
 
 const symbols = {
   leaf: { ios: 'leaf.fill', android: 'eco', web: 'eco' },
@@ -37,6 +37,7 @@ const symbols = {
   box: { ios: 'shippingbox.fill', android: 'inventory_2', web: 'inventory_2' },
   logout: { ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' },
   edit: { ios: 'pencil', android: 'edit', web: 'edit' },
+  chevron: { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' },
 } as const;
 
 export function AppIcon({ name, size = 20, color = colors.forest }: { name: IconName; size?: number; color?: string }) {

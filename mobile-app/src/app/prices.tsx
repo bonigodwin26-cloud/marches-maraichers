@@ -70,16 +70,16 @@ export default function PricesScreen() {
         <AppHeader />
         <View><Text style={styles.eyebrow}>SUIVI DES MARCHÉS · BÉNIN</Text><PageTitle title="Prix du jour" subtitle="Comparez les prix publiés par produit et par marché." /></View>
         <View style={styles.searchPanel}>
-          <View style={styles.searchRow}><AppIcon name="search" size={18} color={colors.forest} /><TextInput value={query} onChangeText={setQuery} onSubmitEditing={() => setAppliedQuery(query.trim())} returnKeyType="search" placeholder="Produit ou marché…" placeholderTextColor="#8A978E" style={styles.searchInput} /></View>
-          <Pressable onPress={() => setAppliedQuery(query.trim())} style={({ pressed }) => [styles.searchButton, pressed && styles.pressed]}><Text style={styles.searchButtonText}>Afficher les prix</Text></Pressable>
+          <AppIcon name="search" size={18} color={colors.muted} />
+          <TextInput value={query} onChangeText={setQuery} onSubmitEditing={() => setAppliedQuery(query.trim())} returnKeyType="search" placeholder="Rechercher un produit ou un marché" placeholderTextColor="#8A978E" style={styles.searchInput} maxFontSizeMultiplier={1.3} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Afficher les prix" onPress={() => setAppliedQuery(query.trim())} hitSlop={4} style={({ pressed }) => [styles.searchButton, pressed && styles.pressed]}>
+            <AppIcon name="arrow" size={18} color={colors.white} />
+          </Pressable>
         </View>
         <View style={styles.filters}>
-          <Text style={styles.filterLabel}>FILTRER PAR</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-            <FilterChip label="Tous" active={!productId && !marketId} onPress={() => { setProductId(''); setMarketId(''); setQuery(''); setAppliedQuery(''); }} />
-            <DropdownFilterButton label={selectedProduct?.name ?? 'Produit'} active={!!productId} onPress={() => setOpenFilter('product')} />
-            <DropdownFilterButton label={selectedMarket?.name ?? 'Marché'} active={!!marketId} onPress={() => setOpenFilter('market')} />
-          </ScrollView>
+          <FilterChip label="Tous" active={!productId && !marketId && !appliedQuery} onPress={() => { setProductId(''); setMarketId(''); setQuery(''); setAppliedQuery(''); }} />
+          <DropdownFilterButton label={selectedProduct?.name ?? 'Produit'} active={!!productId} onPress={() => setOpenFilter('product')} />
+          <DropdownFilterButton label={selectedMarket?.name ?? 'Marché'} active={!!marketId} onPress={() => setOpenFilter('market')} />
         </View>
         {error ? <ErrorBlock message={error} onRetry={load} /> : null}
         {busy && items.length === 0 ? <LoadingBlock label="Chargement des relevés…" /> : null}
@@ -95,14 +95,18 @@ export default function PricesScreen() {
 }
 
 function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  return <Pressable onPress={onPress} style={[styles.chip, active && styles.chipActive]}><Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text></Pressable>;
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} onPress={onPress} style={({ pressed }) => [styles.chip, active && styles.chipActive, pressed && styles.pressed]}>
+      <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
+    </Pressable>
+  );
 }
 
 function DropdownFilterButton({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`Filtrer par ${label}`} onPress={onPress} style={({ pressed }) => [styles.dropdownFilter, active && styles.dropdownFilterActive, pressed && styles.pressed]}>
-      <Text numberOfLines={1} style={[styles.dropdownFilterText, active && styles.dropdownFilterTextActive]}>{label}</Text>
-      <Text style={[styles.dropdownCaret, active && styles.dropdownFilterTextActive]}>⌄</Text>
+      <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={[styles.dropdownFilterText, active && styles.dropdownFilterTextActive]}>{label}</Text>
+      <AppIcon name="chevron" size={18} color={active ? colors.forest : colors.muted} />
     </Pressable>
   );
 }
@@ -187,23 +191,18 @@ function DetailRow({ icon, label, value }: { icon: 'markets' | 'location' | 'cal
 
 const styles = StyleSheet.create({
   eyebrow: { color: colors.leaf, fontSize: 12, fontWeight: '900', letterSpacing: 1.1, marginBottom: 7 },
-  searchPanel: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 16, padding: 10, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  searchRow: { flex: 1, minWidth: 0, minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 5 },
-  searchInput: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 15, paddingVertical: 8 },
-  searchButton: { minHeight: 42, paddingHorizontal: 13, borderRadius: 12, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center' },
-  searchButtonText: { color: colors.white, fontSize: 13, fontWeight: '800' },
-  filters: { gap: 6 },
-  dropdownFilter: { minHeight: 38, maxWidth: 170, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.line, borderRadius: 20, backgroundColor: colors.white },
-  dropdownFilterActive: { backgroundColor: colors.pale, borderColor: colors.leaf },
-  dropdownFilterText: { flexShrink: 1, color: colors.ink, fontSize: 13, fontWeight: '700' },
-  dropdownFilterTextActive: { color: colors.forest, fontWeight: '900' },
-  dropdownCaret: { color: colors.muted, fontSize: 15, fontWeight: '900', lineHeight: 21 },
-  filterLabel: { color: colors.muted, fontSize: 12, fontWeight: '900', letterSpacing: 1, marginBottom: 6 },
-  chipRow: { gap: 6, paddingRight: 8 },
-  chip: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, borderRadius: 20, paddingHorizontal: 11, paddingVertical: 8 },
+  searchPanel: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 6, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 26 },
+  searchInput: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 15, paddingVertical: 10 },
+  searchButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center' },
+  filters: { flexDirection: 'row', gap: 8 },
+  chip: { height: 42, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line, borderRadius: 21, backgroundColor: colors.white },
   chipActive: { borderColor: colors.forest, backgroundColor: colors.forest },
-  chipText: { color: colors.ink, fontSize: 13, fontWeight: '700' },
+  chipText: { color: colors.ink, fontSize: 14, fontWeight: '800' },
   chipTextActive: { color: colors.white },
+  dropdownFilter: { flex: 1, minWidth: 0, height: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4, paddingLeft: 14, paddingRight: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 21, backgroundColor: colors.white },
+  dropdownFilterActive: { backgroundColor: colors.pale, borderColor: colors.leaf },
+  dropdownFilterText: { flexShrink: 1, color: colors.ink, fontSize: 14, fontWeight: '700' },
+  dropdownFilterTextActive: { color: colors.forest, fontWeight: '900' },
   pressed: { opacity: 0.8 },
   modalRoot: { flex: 1, backgroundColor: colors.background },
   modalHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.white },

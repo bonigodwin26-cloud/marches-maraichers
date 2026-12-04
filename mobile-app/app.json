@@ -2,7 +2,7 @@
   "expo": {
     "name": "Marchés maraîchers",
     "slug": "marches-maraichers",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "marches-maraichers",
@@ -12,13 +12,14 @@
       "bundleIdentifier": "bj.marches.maraichers"
     },
     "android": {
-      "versionCode": 15,
+      "versionCode": 16,
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "bj.marches.maraichers"
+      "package": "bj.marches.maraichers",
+      "permissions": ["android.permission.REQUEST_INSTALL_PACKAGES"]
     },
     "web": {
       "output": "server",

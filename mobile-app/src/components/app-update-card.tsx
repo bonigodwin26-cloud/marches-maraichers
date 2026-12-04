@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppIcon, PrimaryButton } from '@/components/common';
 import { colors } from '@/constants/palette';
-import { getInstalledVersionName, type AppRelease, type UpdateState } from '@/lib/app-updates';
+import { getInstalledVersionName, type AppRelease, type InstallStep, type UpdateState } from '@/lib/app-updates';
 
 type AppUpdateCardProps = {
   release: AppRelease | null;
@@ -10,10 +10,14 @@ type AppUpdateCardProps = {
   downloadError: string;
   checkForUpdates: () => Promise<void>;
   downloadUpdate: () => Promise<void>;
+  installStep: InstallStep;
+  progress: number;
+  cancelDownload: () => Promise<void>;
+  installAgain: () => Promise<void>;
   compact?: boolean;
 };
 
-export function AppUpdateCard({ release, state, downloadError, checkForUpdates, downloadUpdate, compact = false }: AppUpdateCardProps) {
+export function AppUpdateCard({ release, state, downloadError, checkForUpdates, downloadUpdate, installStep, progress, cancelDownload, installAgain, compact = false }: AppUpdateCardProps) {
   const versionName = getInstalledVersionName();
 
   if (compact && !release) return null;
@@ -34,8 +38,28 @@ export function AppUpdateCard({ release, state, downloadError, checkForUpdates, 
       {release?.release_notes ? <Text style={styles.notes}>{release.release_notes}</Text> : null}
       {release ? (
         <>
-          <PrimaryButton label="Télécharger la mise à jour" onPress={() => void downloadUpdate()} secondary />
-          <Text style={styles.note}>Android vous demandera de confirmer l’installation après le téléchargement.</Text>
+          {installStep === 'downloading' ? (
+            <View style={styles.progressBlock}>
+              <View style={styles.progressRow}>
+                <Text style={styles.progressLabel}>Téléchargement dans l’application…</Text>
+                <Text style={styles.progressValue}>{Math.round(progress * 100)} %</Text>
+              </View>
+              <View style={styles.track}><View style={[styles.fill, { width: `${Math.max(3, Math.round(progress * 100))}%` }]} /></View>
+              <Pressable accessibilityRole="button" onPress={() => void cancelDownload()} style={({ pressed }) => [styles.checkButton, pressed && styles.pressed]}>
+                <Text style={styles.cancelText}>Annuler</Text>
+              </Pressable>
+            </View>
+          ) : installStep === 'ready' ? (
+            <>
+              <PrimaryButton label="Installer la mise à jour" onPress={() => void installAgain()} />
+              <Text style={styles.note}>Confirmez l’installation dans la fenêtre d’Android. La première fois, Android peut demander d’autoriser cette application à installer des mises à jour : activez l’option, puis revenez ici.</Text>
+            </>
+          ) : (
+            <>
+              <PrimaryButton label="Mettre à jour maintenant" onPress={() => void downloadUpdate()} />
+              <Text style={styles.note}>La mise à jour se télécharge et s’installe directement dans l’application.</Text>
+            </>
+          )}
         </>
       ) : compact ? null : (
         <>
@@ -66,4 +90,11 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.55 },
   pressed: { opacity: 0.75 },
   error: { color: colors.red, fontSize: 13, lineHeight: 18 },
+  progressBlock: { gap: 8 },
+  progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  progressLabel: { color: colors.ink, fontSize: 13, fontWeight: '700' },
+  progressValue: { color: colors.forest, fontSize: 13, fontWeight: '900' },
+  track: { height: 8, borderRadius: 4, backgroundColor: colors.white, overflow: 'hidden' },
+  fill: { height: 8, borderRadius: 4, backgroundColor: colors.forest },
+  cancelText: { color: colors.muted, fontSize: 13, fontWeight: '800' },
 });

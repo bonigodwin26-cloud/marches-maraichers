@@ -1,7 +1,9 @@
 import Constants from 'expo-constants';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as IntentLauncher from 'expo-intent-launcher';
 import * as Linking from 'expo-linking';
-import { AppState } from 'react-native';
-import { useCallback, useEffect, useState } from 'react';
+import { AppState, Platform } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { api } from '@/lib/api';
 
@@ -14,6 +16,13 @@ export type AppRelease = {
 };
 
 export type UpdateState = 'checking' | 'up_to_date' | 'available' | 'unavailable';
+
+/** In-app install: idle → downloading (progress 0..1) → ready (installer opened, can be reopened). */
+export type InstallStep = 'idle' | 'downloading' | 'ready';
+
+// Android: FLAG_GRANT_READ_URI_PERMISSION, so the system installer may read our file.
+const GRANT_READ_URI = 1;
+const APK_MIME = 'application/vnd.android.package-archive';
 
 function getInstalledVersionCode(): number {
   const configuredCode = Constants.expoConfig?.android?.versionCode;
@@ -31,6 +40,10 @@ export function useAppUpdate() {
   const [release, setRelease] = useState<AppRelease | null>(null);
   const [state, setState] = useState<UpdateState>('checking');
   const [downloadError, setDownloadError] = useState('');
+  const [installStep, setInstallStep] = useState<InstallStep>('idle');
+  const [progress, setProgress] = useState(0);
+  const apkPath = useRef<string | null>(null);
+  const downloadTask = useRef<FileSystem.DownloadResumable | null>(null);
 
   const checkForUpdates = useCallback(async () => {
     setState('checking');
@@ -71,16 +84,67 @@ export function useAppUpdate() {
     };
   }, [checkForUpdates]);
 
+  /** Opens the Android package installer on the downloaded APK, without leaving for the browser. */
+  const openInstaller = useCallback(async () => {
+    if (!apkPath.current) return;
+    const contentUri = await FileSystem.getContentUriAsync(apkPath.current);
+    await IntentLauncher.startActivityAsync('android.intent.action.VIEW', { data: contentUri, type: APK_MIME, flags: GRANT_READ_URI });
+  }, []);
+
   const downloadUpdate = useCallback(async () => {
     setDownloadError('');
 
+    const versionCode = release?.version_code ?? 'latest';
     try {
       const response = await api<{ url: string }>('/app-update/download-url');
-      await Linking.openURL(response.url);
-    } catch {
-      setDownloadError('Le téléchargement ne s’est pas ouvert. Vérifiez votre connexion Internet, ou téléchargez l’application depuis la page /application-mobile du site.');
-    }
-  }, []);
 
-  return { release, state, downloadError, checkForUpdates, downloadUpdate };
+      // Outside Android (web preview), there is no package installer to open.
+      if (Platform.OS !== 'android' || !FileSystem.cacheDirectory) {
+        await Linking.openURL(response.url);
+        return;
+      }
+
+      const target = `${FileSystem.cacheDirectory}marches-maraichers-${versionCode}.apk`;
+      await FileSystem.deleteAsync(target, { idempotent: true });
+      setProgress(0);
+      setInstallStep('downloading');
+      const task = FileSystem.createDownloadResumable(response.url, target, {}, ({ totalBytesWritten, totalBytesExpectedToWrite }) => {
+        if (totalBytesExpectedToWrite > 0) setProgress(Math.min(1, totalBytesWritten / totalBytesExpectedToWrite));
+      });
+      downloadTask.current = task;
+      const result = await task.downloadAsync();
+      downloadTask.current = null;
+      if (!result || result.status !== 200) throw new Error('Download failed.');
+
+      apkPath.current = result.uri;
+      setProgress(1);
+      setInstallStep('ready');
+      await openInstaller();
+    } catch {
+      downloadTask.current = null;
+      setInstallStep(apkPath.current ? 'ready' : 'idle');
+      setDownloadError('Le téléchargement de la mise à jour a échoué. Vérifiez votre connexion Internet puis réessayez.');
+    }
+  }, [openInstaller, release]);
+
+  const cancelDownload = async () => {
+    const task = downloadTask.current;
+    downloadTask.current = null;
+    if (task) {
+      try { await task.cancelAsync(); } catch { /* already finished */ }
+    }
+    setInstallStep('idle');
+    setProgress(0);
+  };
+
+  const installAgain = useCallback(async () => {
+    setDownloadError('');
+    try {
+      await openInstaller();
+    } catch {
+      setDownloadError('L’installateur ne s’est pas ouvert. Relancez le téléchargement.');
+    }
+  }, [openInstaller]);
+
+  return { release, state, downloadError, checkForUpdates, downloadUpdate, installStep, progress, cancelDownload, installAgain };
 }
